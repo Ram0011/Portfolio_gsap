@@ -1,0 +1,346 @@
+@import 'tailwindcss';
+
+/* ══════════════════════════════════════════════════════════════
+   DESIGN TOKENS — every visual decision lives here
+   ══════════════════════════════════════════════════════════════ */
+@theme {
+  /* Surfaces */
+  --color-bg-primary: #050507;
+  --color-bg-secondary: #09090d;
+  --color-bg-card: #0d0d13;
+  --color-bg-elevated: #12121a;
+
+  /* Type */
+  --color-text-primary: #f5f5f7;
+  --color-text-secondary: #8a8a94;
+  --color-text-tertiary: #55555f;
+
+  /* Accent — electric purple */
+  --color-accent: #8b5cf6;
+  --color-accent-deep: #7c3aed;
+  --color-accent-dim: #5b3fa8;
+
+  /* Lines */
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+  --color-line-accent: rgba(139, 92, 246, 0.32);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Fluid display scale */
+  --text-display-xl: clamp(2.6rem, 10.5vw, 12.5rem);
+  --text-display-lg: clamp(2.5rem, 8vw, 7.5rem);
+  --text-display-md: clamp(2rem, 5.5vw, 4.5rem);
+  --text-display-sm: clamp(1.5rem, 3.5vw, 2.75rem);
+
+  /* Rhythm */
+  --spacing-section: clamp(6rem, 14vh, 12rem);
+  --container-page: 1560px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --duration-fast: 220ms;
+  --duration-base: 420ms;
+  --duration-slow: 720ms;
+
+  /* Radius */
+  --radius-panel: 20px;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--color-bg-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Lenis drives scroll; native smooth would fight it */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  /* Visible, on-brand focus — never removed */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  /* Thin dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-primary);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e1e28;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent-dim);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PRIMITIVES
+   ══════════════════════════════════════════════════════════════ */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 5rem);
+}
+
+/* Editorial section index: "01 — ABOUT" */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: clamp(0.625rem, 0.8vw, 0.75rem);
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+@utility mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Masked line reveal — the site's signature text motion.
+   Child <span> is translated up from below the mask by GSAP. */
+@utility reveal-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+@utility hairline {
+  height: 1px;
+  width: 100%;
+  background: var(--color-line);
+}
+
+/* Fine technical grid, used behind dense sections */
+@utility grid-veil {
+  background-image: linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 20%, transparent 78%);
+}
+
+@utility accent-glow {
+  box-shadow: 0 0 0 1px var(--color-line-accent), 0 0 60px -12px rgba(139, 92, 246, 0.45);
+}
+
+@utility text-balance-tight {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COMPONENT CLASSES
+   ══════════════════════════════════════════════════════════════ */
+@layer components {
+  /* Primary action — background wipes in, arrow drifts right */
+  .btn-primary {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.05rem 2rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    overflow: hidden;
+    isolation: isolate;
+    transition: border-color var(--duration-base) var(--ease-out-expo),
+      color var(--duration-base) var(--ease-out-expo);
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-accent);
+    transform: translateY(101%);
+    transition: transform var(--duration-base) var(--ease-out-expo);
+  }
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+  .btn-primary:hover::before,
+  .btn-primary:focus-visible::before {
+    transform: translateY(0);
+  }
+  .btn-primary svg {
+    transition: transform var(--duration-base) var(--ease-out-expo);
+  }
+  .btn-primary:hover svg,
+  .btn-primary:focus-visible svg {
+    transform: translateX(4px);
+  }
+
+  /* Inline link with a rule that draws in from the left */
+  .link-underline {
+    position: relative;
+    display: inline-block;
+  }
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out-expo);
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .panel {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+  }
+
+  /* Skip link — visible only on keyboard focus */
+  .skip-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 200;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-accent);
+    color: #fff;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transform: translateY(-150%);
+    transition: transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+}
+
+/* Hide the OS cursor only where the custom one actually runs */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   HERO NAME — scales to viewport on mobile, to column on desktop
+   ══════════════════════════════════════════════════════════════ */
+.hero-name {
+  font-size: clamp(2.6rem, 10.5vw, 12.5rem);
+}
+@media (min-width: 1024px) {
+  .hero-name {
+    font-size: clamp(3rem, 6.2vw, 7rem);
+  }
+}
+@media (min-width: 1280px) {
+  .hero-name {
+    font-size: clamp(3.5rem, 6.5vw, 8.5rem);
+  }
+}
+@media (min-width: 1536px) {
+  .hero-name {
+    font-size: clamp(4rem, 6.8vw, 12.5rem);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   REDUCED MOTION — strip transitions, keep everything legible.
+   JS mirrors this via useReducedMotion so GSAP never runs either.
+   ══════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-mask {
+    overflow: visible;
+  }
+}
