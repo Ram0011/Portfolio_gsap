@@ -29,8 +29,9 @@ export function splitIntoMaskedLines(el) {
     line.style.marginBottom = '-0.12em'
 
     const inner = document.createElement('span')
+    // No permanent will-change here: it would promote every heading line on
+    // the page to its own compositor layer, even far below the fold.
     inner.style.display = 'block'
-    inner.style.willChange = 'transform, opacity'
     while (line.firstChild) inner.appendChild(line.firstChild)
     line.appendChild(inner)
     inners.push(inner)
@@ -96,7 +97,7 @@ export function drawLine(el, { trigger, axis = 'x', duration = 1.2, scrub = fals
       trigger: trigger || el,
       start: 'top 88%',
       end: scrub ? 'bottom 60%' : undefined,
-      scrub: scrub ? 0.6 : false,
+      scrub: scrub ? true : false,
       once: !scrub,
     },
   })

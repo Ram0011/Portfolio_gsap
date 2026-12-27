@@ -17,7 +17,7 @@ export function BrowserFrame({ url, children, className = '' }) {
       style={{
         background: 'linear-gradient(160deg, #15151d, #0a0a0f)',
         boxShadow:
-          '0 50px 100px -40px rgba(0,0,0,0.95), 0 0 0 1px rgba(139,92,246,0.10), inset 0 1px 0 rgba(255,255,255,0.05)',
+          '0 35px 70px -35px rgba(0,0,0,0.95), 0 0 0 1px rgba(139,92,246,0.10), inset 0 1px 0 rgba(255,255,255,0.05)',
       }}
     >
       {/* Chrome */}
@@ -304,7 +304,7 @@ function PortfolioMockup() {
   return (
     <div className="relative flex h-full flex-col justify-center overflow-hidden px-5">
       <div
-        className="absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-60 blur-3xl"
+        className="absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-60"
         style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.4), transparent 70%)' }}
       />
       <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 py-2.5">

@@ -13,21 +13,32 @@ export function SectionLabel({ index, label, className = '' }) {
   useEffect(() => {
     if (reduced || !ref.current) return
     const ctx = gsap.context(() => {
-      gsap.from('[data-label-part]', {
-        opacity: 0,
-        y: 14,
-        duration: 0.8,
-        stagger: 0.08,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: ref.current, start: 'top 88%', once: true },
-      })
-      gsap.from('[data-label-rule]', {
-        scaleX: 0,
-        transformOrigin: 'left center',
-        duration: 1,
-        ease: 'expo.out',
-        scrollTrigger: { trigger: ref.current, start: 'top 88%', once: true },
-      })
+      // One trigger for the whole label instead of two competing ones.
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: ref.current, start: 'top 88%', once: true },
+        })
+        .from(
+          '[data-label-part]',
+          {
+            opacity: 0,
+            y: 14,
+            duration: 0.8,
+            stagger: 0.08,
+            ease: 'power3.out',
+          },
+          0,
+        )
+        .from(
+          '[data-label-rule]',
+          {
+            scaleX: 0,
+            transformOrigin: 'left center',
+            duration: 1,
+            ease: 'expo.out',
+          },
+          0,
+        )
     }, ref)
     return () => ctx.revert()
   }, [reduced])

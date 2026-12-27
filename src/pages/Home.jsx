@@ -53,8 +53,10 @@ export default function Home({ introDone }) {
       ro.observe(main)
     }
 
-    document.fonts?.ready.then(scheduleRefresh)
+    // Guarantee one debounced refresh after the first layout; fonts and lazy
+    // chunks that settle later schedule additional coalesced refreshes.
     scheduleRefresh()
+    document.fonts?.ready.then(scheduleRefresh)
 
     return () => {
       cancelled = true

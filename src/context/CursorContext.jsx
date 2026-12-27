@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 
 /**
- * Cursor state lives above the tree so any element can claim the cursor by
- * spreading `cursorAttrs(...)` onto itself — no refs, no per-component listeners.
+ * Cursor state is split into two contexts: only the cursor itself subscribes
+ * to the changing variant/label, while every interactive element consumes a
+ * stable actions object so hovering a link never re-renders the page tree.
  */
-const CursorContext = createContext({
-  state: { variant: 'default', label: '' },
+const CursorStateContext = createContext({ variant: 'default', label: '' })
+const CursorActionsContext = createContext({
   setCursor: () => {},
   resetCursor: () => {},
 })
@@ -17,13 +18,17 @@ export function CursorProvider({ children }) {
 
   const setCursor = useCallback((variant, label = '') => setState({ variant, label }), [])
   const resetCursor = useCallback(() => setState(DEFAULT), [])
+  const actions = useMemo(() => ({ setCursor, resetCursor }), [setCursor, resetCursor])
 
-  const value = useMemo(() => ({ state, setCursor, resetCursor }), [state, setCursor, resetCursor])
-
-  return <CursorContext.Provider value={value}>{children}</CursorContext.Provider>
+  return (
+    <CursorActionsContext.Provider value={actions}>
+      <CursorStateContext.Provider value={state}>{children}</CursorStateContext.Provider>
+    </CursorActionsContext.Provider>
+  )
 }
 
-export const useCursor = () => useContext(CursorContext)
+/** Current cursor variant/label — only the custom cursor subscribes to this. */
+export const useCursor = () => useContext(CursorStateContext)
 
 /**
  * Returns the mouse handlers that put the cursor into a labelled state.
@@ -32,7 +37,7 @@ export const useCursor = () => useContext(CursorContext)
  *   <a {...useCursorAttrs('view')}>
  */
 export function useCursorAttrs(variant, label) {
-  const { setCursor, resetCursor } = useCursor()
+  const { setCursor, resetCursor } = useContext(CursorActionsContext)
   return useMemo(
     () => ({
       onMouseEnter: () => setCursor(variant, label),

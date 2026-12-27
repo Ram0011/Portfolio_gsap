@@ -30,11 +30,36 @@ export default function Projects() {
 
     useEffect(() => {
         if (!section.current) return;
+        const sectionEl = section.current;
+
+        // Sticky runway: one viewport for the panel plus 1.15× the horizontal
+        // travel distance. Set before the ScrollTrigger is created so its
+        // start/end measure the final height.
+        let measure = null;
+        let cancelled = false;
+        if (useHorizontal) {
+            measure = () => {
+                if (cancelled || !track.current) return;
+                const distance = Math.max(
+                    0,
+                    track.current.scrollWidth - window.innerWidth,
+                );
+                const next = Math.round(
+                    window.innerHeight + distance * 1.15,
+                );
+                if (Math.abs(sectionEl.offsetHeight - next) < 1) return;
+                sectionEl.style.height = `${next}px`;
+            };
+            measure();
+            window.addEventListener("resize", measure);
+            // Late font swap can change the trailing card width.
+            document.fonts?.ready.then(measure);
+        }
 
         const ctx = gsap.context(() => {
             if (useHorizontal) {
                 const tween = horizontalProjectScroll({
-                    section: section.current,
+                    section: sectionEl,
                     track: track.current,
                 });
                 revealProjectPanels("[data-project-panel]", {
@@ -46,7 +71,12 @@ export default function Projects() {
             }
         }, section);
 
-        return () => ctx.revert();
+        return () => {
+            cancelled = true;
+            if (measure) window.removeEventListener("resize", measure);
+            ctx.revert();
+            if (useHorizontal) sectionEl.style.height = "";
+        };
     }, [useHorizontal, reduced]);
 
     return (
@@ -83,25 +113,27 @@ export default function Projects() {
                 <section
                     ref={section}
                     aria-label="Selected work"
-                    className="relative mt-20 flex h-screen items-center overflow-hidden"
+                    className="relative mt-20"
                 >
-                    <div
-                        ref={track}
-                        className="flex items-start gap-24 pl-[clamp(1.25rem,5vw,5rem)] pr-[30vw]"
-                    >
-                        {PROJECTS.map((project, i) => (
-                            <div key={project.slug} data-project-panel>
-                                <ProjectCard
-                                    project={project}
-                                    index={i}
-                                    horizontal
-                                />
-                            </div>
-                        ))}
-                        <TrackEnd />
-                    </div>
+                    <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+                        <div
+                            ref={track}
+                            className="flex items-start gap-24 pl-[clamp(1.25rem,5vw,5rem)] pr-[30vw] will-change-transform"
+                        >
+                            {PROJECTS.map((project, i) => (
+                                <div key={project.slug} data-project-panel>
+                                    <ProjectCard
+                                        project={project}
+                                        index={i}
+                                        horizontal
+                                    />
+                                </div>
+                            ))}
+                            <TrackEnd />
+                        </div>
 
-                    <HorizontalProgress section={section} track={track} />
+                        <HorizontalProgress section={section} />
+                    </div>
                 </section>
             ) : (
                 <section
@@ -144,20 +176,13 @@ function TrackEnd() {
     );
 }
 
-/** Thin progress rule showing position through the pinned track. */
-function HorizontalProgress({ section, track }) {
+/** Thin progress rule showing position through the sticky track. */
+function HorizontalProgress({ section }) {
     const bar = useRef(null);
 
     useEffect(() => {
         if (!bar.current || !section.current) return;
-        // Mirrors the pin's own end distance so the bar reads true.
-        const distance = () =>
-            Math.max(
-                1,
-                (track.current?.scrollWidth ?? window.innerWidth) -
-                    window.innerWidth,
-            ) * 1.15;
-
+        // Same range as the track tween: top of the section to its bottom.
         const ctx = gsap.context(() => {
             gsap.fromTo(
                 bar.current,
@@ -169,7 +194,7 @@ function HorizontalProgress({ section, track }) {
                     scrollTrigger: {
                         trigger: section.current,
                         start: "top top",
-                        end: () => `+=${distance()}`,
+                        end: "bottom bottom",
                         scrub: true,
                         invalidateOnRefresh: true,
                     },
@@ -177,7 +202,7 @@ function HorizontalProgress({ section, track }) {
             );
         });
         return () => ctx.revert();
-    }, [section, track]);
+    }, [section]);
 
     return (
         <div className="container-page pointer-events-none absolute inset-x-0 bottom-10 flex items-center gap-4">

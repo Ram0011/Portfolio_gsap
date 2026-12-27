@@ -18,7 +18,7 @@ export default function CustomCursor() {
   const dotRef = useRef(null)
   const ringRef = useRef(null)
   const labelRef = useRef(null)
-  const { state } = useCursor()
+  const state = useCursor()
 
   useEffect(() => {
     if (!enabled) return

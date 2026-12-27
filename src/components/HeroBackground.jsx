@@ -6,7 +6,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion.js'
  * Flowing topographic wave field on 2D canvas — "data moving through a system".
  *
  * Cheap by construction: one path per line, no per-pixel work, no shadow blur,
- * DPR capped at 1.5, a single rAF loop paused when the canvas leaves the
+ * DPR capped at 1.25, a single rAF loop paused when the canvas leaves the
  * viewport or the tab is hidden. Under reduced motion it paints a single
  * static frame and stops.
  */
@@ -23,7 +23,7 @@ export default function HeroBackground({ className = '' }) {
 
     // Fewer vertices per frame — the field reads the same, costs a lot less.
     const LINES = isMobile ? 16 : 32
-    const STEP = isMobile ? 30 : 20
+    const STEP = isMobile ? 36 : 26
     const TIME_SCALE = isMobile ? 0.18 : 0.255
     const POINTER_RADIUS = 260
 
@@ -67,7 +67,7 @@ export default function HeroBackground({ className = '' }) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25)
       width = Math.max(1, rect.width)
       height = Math.max(1, rect.height)
       invWidth = 1 / width
@@ -190,6 +190,8 @@ export default function HeroBackground({ className = '' }) {
     }
 
     const onPointerMove = (e) => {
+      // Skip pointer work entirely once the hero has scrolled away.
+      if (!visible) return
       pointer.clientX = e.clientX
       pointer.clientY = e.clientY
       pointer.active = true

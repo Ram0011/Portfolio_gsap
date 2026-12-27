@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PHILOSOPHY } from '../data/constants.js'
 import { SectionLabel } from './Primitives.jsx'
 import { useReducedMotion } from '../hooks/useReducedMotion.js'
@@ -37,7 +36,7 @@ export default function Philosophy() {
           trigger: section,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.6,
+          scrub: true,
           invalidateOnRefresh: true,
         },
       })
@@ -76,13 +75,9 @@ export default function Philosophy() {
       )
     }, section)
 
-    // Lazy sections above mount after the first measurement pass, so the
-    // trigger positions need one remeasure once this one is in the DOM.
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh())
-    return () => {
-      cancelAnimationFrame(raf)
-      ctx.revert()
-    }
+    // Home's ResizeObserver debounces one refresh once lazy sections above
+    // settle, so this section no longer triggers a competing global refresh.
+    return () => ctx.revert()
   }, [reduced])
 
   if (reduced) {

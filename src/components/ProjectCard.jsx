@@ -78,7 +78,7 @@ export default function ProjectCard({ project, index, horizontal = false }) {
             <div
                 data-card-glow
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-6 -z-10 opacity-0 blur-3xl"
+                className="pointer-events-none absolute -inset-6 -z-10 opacity-0"
                 style={{
                     background:
                         "radial-gradient(ellipse at 50% 40%, rgba(139,92,246,0.20), transparent 70%)",
@@ -125,7 +125,7 @@ export default function ProjectCard({ project, index, horizontal = false }) {
 
                 {/* Media */}
                 <div className="mt-6 overflow-hidden rounded-xl sm:mt-8">
-                    <div ref={mediaRef} className="will-change-transform">
+                    <div ref={mediaRef}>
                         <BrowserFrame
                             url={`${project.slug}.app / ${project.subtitle.toLowerCase()}`}
                         >
