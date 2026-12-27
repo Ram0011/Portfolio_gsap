@@ -23,10 +23,45 @@ export default function Home({ introDone }) {
   const navRef = useRef(null)
 
   // Lazy sections change document height as they mount; ScrollTrigger has to
-  // remeasure or every trigger below them fires at the wrong point.
+  // remeasure or every trigger below them fires at the wrong point. Observe
+  // the main column and refresh once heights settle instead of guessing a
+  // fixed delay that may fire before the chunks resolve.
   useEffect(() => {
-    const id = setTimeout(() => ScrollTrigger.refresh(), 300)
-    return () => clearTimeout(id)
+    let raf = 0
+    let timer = 0
+    let lastHeight = -1
+    let cancelled = false
+
+    const scheduleRefresh = () => {
+      if (cancelled) return
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        cancelAnimationFrame(raf)
+        raf = requestAnimationFrame(() => ScrollTrigger.refresh())
+      }, 180)
+    }
+
+    const main = document.getElementById('main')
+    const ro = new ResizeObserver(() => {
+      const height = main?.offsetHeight ?? 0
+      if (height === lastHeight) return
+      lastHeight = height
+      scheduleRefresh()
+    })
+    if (main) {
+      lastHeight = main.offsetHeight
+      ro.observe(main)
+    }
+
+    document.fonts?.ready.then(scheduleRefresh)
+    scheduleRefresh()
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+    }
   }, [])
 
   return (

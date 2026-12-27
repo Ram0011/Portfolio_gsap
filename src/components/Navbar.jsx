@@ -72,9 +72,11 @@ export default function Navbar({ navRef }) {
             : 'border-b border-transparent py-6',
         ].join(' ')}
         style={scrolled ? {
-          background: 'linear-gradient(to bottom, rgba(9, 9, 13, 0.72), rgba(5, 5, 7, 0.68))',
-          backdropFilter: 'blur(24px) saturate(180%) brightness(1.1)',
-          WebkitBackdropFilter: 'blur(24px) saturate(180%) brightness(1.1)',
+          background: 'linear-gradient(to bottom, rgba(9, 9, 13, 0.86), rgba(5, 5, 7, 0.82))',
+          // Modest blur: a wide fixed backdrop-filter repaints over scrolling
+          // content every frame, so keep the radius small and lean on opacity.
+          backdropFilter: 'blur(10px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(10px) saturate(140%)',
           boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.48), inset 0 1px 0 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 0 rgba(0, 0, 0, 0.2)',
         } : {}}
       >
@@ -224,8 +226,11 @@ function MobileMenu({ open, onClose, onNavigate }) {
       <div ref={panelRef} className="absolute inset-0 bg-bg-secondary">
         <div className="grid-veil absolute inset-0 opacity-40" aria-hidden="true" />
         <div
-          className="absolute -right-1/4 top-0 h-[60vh] w-[80vw] rounded-full opacity-40 blur-[100px]"
-          style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.35), transparent 70%)' }}
+          className="absolute -right-1/4 top-0 h-[60vh] w-[80vw] rounded-full opacity-50"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(139,92,246,0.32) 0%, rgba(139,92,246,0.15) 30%, rgba(139,92,246,0.045) 55%, transparent 72%)',
+          }}
           aria-hidden="true"
         />
 

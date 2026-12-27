@@ -6,13 +6,13 @@ gsap.registerPlugin(ScrollTrigger)
 
 /**
  * Hero entrance. Ordered exactly as the composition should assemble:
- * nav → "HI, I'M" → name → role → accent rule → mesh → workstation → indicator.
+ * nav → "HI, I'M" → name → role → accent rule → mesh → code buddy → indicator.
  *
  * Returns a cleanup that reverts the text splits; the surrounding
  * gsap.context() handles killing the tweens.
  */
 export function buildHeroTimeline(refs) {
-  const { nav, greeting, name, role, statement, stackLine, accentLine, mesh, workstation, indicator } = refs
+  const { nav, greeting, name, role, statement, stackLine, accentLine, mesh, character, indicator } = refs
 
   const splits = []
   const splitOf = (el) => {
@@ -34,7 +34,7 @@ export function buildHeroTimeline(refs) {
   if (name) {
     tl.from(
       splitOf(name),
-      { yPercent: 118, opacity: 0, filter: 'blur(10px)', duration: 1.35, stagger: 0.08 },
+      { yPercent: 118, opacity: 0, duration: 1.35, stagger: 0.08 },
       0.3,
     )
   }
@@ -59,10 +59,10 @@ export function buildHeroTimeline(refs) {
     tl.from(mesh, { opacity: 0, duration: 1.8, ease: 'power2.out' }, 0.4)
   }
 
-  if (workstation) {
+  if (character) {
     tl.from(
-      workstation,
-      { y: 90, opacity: 0, filter: 'blur(14px)', duration: 1.6, ease: EASE },
+      character,
+      { y: 72, opacity: 0, scale: 0.94, duration: 1.7, ease: EASE },
       0.66,
     )
   }
@@ -85,7 +85,7 @@ export function buildHeroTimeline(refs) {
  * As the hero leaves, its content sinks and dims rather than simply scrolling
  * away — the handoff into the manifesto.
  */
-export function heroScrollOut({ section, content, workstation }) {
+export function heroScrollOut({ section, content, character }) {
   if (!section) return
 
   const tl = gsap.timeline({
@@ -98,7 +98,7 @@ export function heroScrollOut({ section, content, workstation }) {
   })
 
   if (content) tl.to(content, { y: -70, opacity: 0.15, ease: 'none' }, 0)
-  if (workstation) tl.to(workstation, { y: 60, opacity: 0.2, scale: 0.97, ease: 'none' }, 0)
+  if (character) tl.to(character, { y: 60, opacity: 0.2, scale: 0.97, ease: 'none' }, 0)
 
   return tl
 }

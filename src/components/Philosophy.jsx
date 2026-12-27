@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PHILOSOPHY } from '../data/constants.js'
 import { SectionLabel } from './Primitives.jsx'
 import { useReducedMotion } from '../hooks/useReducedMotion.js'
@@ -19,52 +20,69 @@ export default function Philosophy() {
   useEffect(() => {
     if (reduced || !root.current) return
 
+    const section = root.current
     const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray('[data-statement]')
-      const counters = gsap.utils.toArray('[data-statement-index]')
+      const items = gsap.utils.toArray(section.querySelectorAll('[data-statement]'))
+      const counters = gsap.utils.toArray(section.querySelectorAll('[data-statement-index]'))
       if (!items.length) return
 
-      gsap.set(items, { opacity: 0, y: 40, filter: 'blur(6px)' })
-      gsap.set(items[0], { opacity: 1, y: 0, filter: 'blur(0px)' })
+      gsap.set(items, { opacity: 0, y: 44 })
+      gsap.set(items[0], { opacity: 1, y: 0 })
       gsap.set(counters, { opacity: 0.25 })
       gsap.set(counters[0], { opacity: 1 })
 
       const tl = gsap.timeline({
+        defaults: { ease: 'power2.inOut' },
         scrollTrigger: {
-          trigger: root.current,
+          trigger: section,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.7,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
         },
       })
 
       items.forEach((item, i) => {
         if (i === 0) return
-        tl.to(items[i - 1], { opacity: 0, y: -40, filter: 'blur(6px)', duration: 0.4 })
-          .to(counters[i - 1], { opacity: 0.25, duration: 0.2 }, '<')
-          .to(item, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.5 }, '<0.1')
-          .to(counters[i], { opacity: 1, duration: 0.2 }, '<')
+        const start = tl.duration()
+        // The outgoing statement clears before the next one enters, so two
+        // lines of display type never ghost over each other mid-scroll.
+        tl.to(items[i - 1], { opacity: 0, y: -34, duration: 0.3 }, start)
+          .to(counters[i - 1], { opacity: 0.25, duration: 0.16 }, start)
+          .to(
+            item,
+            { opacity: 1, y: 0, duration: 0.56, ease: 'power2.out' },
+            start + 0.32,
+          )
+          .to(counters[i], { opacity: 1, duration: 0.18 }, start + 0.32)
       })
 
       // Progress rule across the sticky panel
       gsap.fromTo(
-        '[data-philosophy-progress]',
+        section.querySelector('[data-philosophy-progress]'),
         { scaleX: 0 },
         {
           scaleX: 1,
           transformOrigin: 'left center',
           ease: 'none',
           scrollTrigger: {
-            trigger: root.current,
+            trigger: section,
             start: 'top top',
             end: 'bottom bottom',
             scrub: true,
+            invalidateOnRefresh: true,
           },
         },
       )
-    }, root)
+    }, section)
 
-    return () => ctx.revert()
+    // Lazy sections above mount after the first measurement pass, so the
+    // trigger positions need one remeasure once this one is in the DOM.
+    const raf = requestAnimationFrame(() => ScrollTrigger.refresh())
+    return () => {
+      cancelAnimationFrame(raf)
+      ctx.revert()
+    }
   }, [reduced])
 
   if (reduced) {

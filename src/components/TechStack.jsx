@@ -22,8 +22,8 @@ export default function TechStack() {
     if (glyph) {
       gsap.fromTo(
         glyphRef.current,
-        { opacity: 0, scale: 0.94, filter: 'blur(14px)' },
-        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.7, ease: 'expo.out' },
+        { opacity: 0, scale: 0.94 },
+        { opacity: 1, scale: 1, duration: 0.7, ease: 'expo.out' },
       )
     } else {
       gsap.to(glyphRef.current, { opacity: 0, duration: 0.35, ease: 'power2.out' })

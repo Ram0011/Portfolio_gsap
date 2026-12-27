@@ -133,7 +133,7 @@ function IdentityVisual() {
         </svg>
 
         {/* Readout */}
-        <div className="absolute inset-x-0 bottom-0 border-t border-line bg-bg-primary/70 p-5 backdrop-blur-sm">
+        <div className="absolute inset-x-0 bottom-0 border-t border-line bg-bg-primary/90 p-5">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="mono-label text-text-tertiary">Engineer</p>

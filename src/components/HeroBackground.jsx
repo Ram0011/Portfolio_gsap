@@ -5,9 +5,10 @@ import { useReducedMotion } from '../hooks/useReducedMotion.js'
 /**
  * Flowing topographic wave field on 2D canvas — "data moving through a system".
  *
- * Cheap by construction: one path per line, no per-pixel work, DPR capped at 2,
- * rAF paused when the canvas leaves the viewport or the tab is hidden. Under
- * reduced motion it paints a single static frame and stops.
+ * Cheap by construction: one path per line, no per-pixel work, no shadow blur,
+ * DPR capped at 1.5, a single rAF loop paused when the canvas leaves the
+ * viewport or the tab is hidden. Under reduced motion it paints a single
+ * static frame and stops.
  */
 export default function HeroBackground({ className = '' }) {
   const canvasRef = useRef(null)
@@ -20,158 +21,225 @@ export default function HeroBackground({ className = '' }) {
     const ctx = canvas.getContext('2d', { alpha: true })
     if (!ctx) return
 
-    const LINES = isMobile ? 20 : 42 // reduced for better performance
-    const STEP = isMobile ? 26 : 16 // increased step = fewer calculations per line
-    const pointer = { x: -9999, y: -9999, active: false }
+    // Fewer vertices per frame — the field reads the same, costs a lot less.
+    const LINES = isMobile ? 16 : 32
+    const STEP = isMobile ? 30 : 20
+    const TIME_SCALE = isMobile ? 0.18 : 0.255
+    const POINTER_RADIUS = 260
+
+    const rows = []
+    for (let i = 0; i < LINES; i++) {
+      const p = i / (LINES - 1)
+      rows.push({
+        p,
+        eased: Math.pow(p, 1.7),
+        yMul: 0.35 + p,
+        alpha: 0.04 + p * 0.16,
+        lift: 46 * (0.35 + p),
+        ridge: !isMobile && i % 9 === 0 && p > 0.3,
+      })
+    }
+
+    const pointer = {
+      clientX: -9999,
+      clientY: -9999,
+      x: -9999,
+      y: -9999,
+      active: false,
+    }
 
     let width = 0
     let height = 0
+    let invWidth = 1
+    let horizon = 0
     let dpr = 1
-    let raf = 0
     let time = 0
-    let running = !reduced
+    let raf = 0
+    let running = false
+    let visible = true
+    let lastDraw = 0
+    let layoutDirty = true
+    let canvasLeft = 0
+    let canvasTop = 0
+    // Mobile touch scroll is native and already smooth; the backdrop can
+    // repaint at ~40fps without competing for every frame.
+    const frameInterval = isMobile ? 1000 / 40 : 0
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       width = Math.max(1, rect.width)
       height = Math.max(1, rect.height)
+      invWidth = 1 / width
+      horizon = height * 0.38
       canvas.width = Math.floor(width * dpr)
       canvas.height = Math.floor(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-
-    /** Layered sines produce an organic ridge rather than a single clean wave. */
-    const surface = (x, y, t) => {
-      const nx = x / width
-      return (
-        Math.sin(nx * 6.1 + t * 0.42 + y * 0.55) * 26 +
-        Math.sin(nx * 11.3 - t * 0.31 + y * 0.9) * 13 +
-        Math.sin(nx * 2.4 + t * 0.19) * 34
-      )
+      layoutDirty = true
     }
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height)
       ctx.lineWidth = 1
 
-      const spacing = height / (LINES - 1)
-      // Perspective: lines compress toward the horizon at ~38% height.
-      const horizon = height * 0.38
+      if (pointer.active) {
+        if (layoutDirty) {
+          const rect = canvas.getBoundingClientRect()
+          canvasLeft = rect.left
+          canvasTop = rect.top
+          layoutDirty = false
+        }
+        pointer.x = pointer.clientX - canvasLeft
+        pointer.y = pointer.clientY - canvasTop
+        const inside =
+          pointer.x > -POINTER_RADIUS &&
+          pointer.x < width + POINTER_RADIUS &&
+          pointer.y > -POINTER_RADIUS &&
+          pointer.y < height + POINTER_RADIUS
+        if (!inside) pointer.active = false
+      }
+
+      const t1 = time * 0.42
+      const t2 = -time * 0.31
+      const t3 = time * 0.19
+      const span = (height - horizon) * 1.08
+      const px = pointer.x
+      const py = pointer.y
+      const active = pointer.active
+      const pxRadius2 = POINTER_RADIUS * POINTER_RADIUS
 
       for (let i = 0; i < LINES; i++) {
-        const p = i / (LINES - 1)
-        const eased = Math.pow(p, 1.7)
-        const baseY = horizon + eased * (height - horizon) * 1.08
-
-        // Depth fade: near lines read, far lines dissolve. Ceiling stays low.
-        const depth = 0.04 + p * 0.16
-        ctx.strokeStyle = `rgba(139, 92, 246, ${depth.toFixed(3)})`
+        const row = rows[i]
+        const p = row.p
+        const baseY = horizon + row.eased * span
+        const yOff = p * 4
+        const ph1 = t1 + yOff * 0.55
+        const ph2 = t2 + yOff * 0.9
 
         ctx.beginPath()
         for (let x = -STEP; x <= width + STEP; x += STEP) {
-          let y = baseY + surface(x, p * 4, time) * (0.35 + p)
+          const nx = x * invWidth
+          let y =
+            baseY +
+            (Math.sin(nx * 6.1 + ph1) * 26 +
+              Math.sin(nx * 11.3 + ph2) * 13 +
+              Math.sin(nx * 2.4 + t3) * 34) *
+              row.yMul
 
           // Pointer lifts the field locally — felt, not obvious.
-          if (pointer.active) {
-            const dx = x - pointer.x
-            const dy = baseY - pointer.y
+          if (active) {
+            const dx = x - px
+            const dy = baseY - py
             const d2 = dx * dx + dy * dy
-            const radius = 260
-            if (d2 < radius * radius) {
-              const falloff = 1 - Math.sqrt(d2) / radius
-              y -= falloff * falloff * 46 * (0.4 + p)
+            if (d2 < pxRadius2) {
+              const falloff = 1 - Math.sqrt(d2) / POINTER_RADIUS
+              y -= falloff * falloff * row.lift
             }
           }
 
-          x === -STEP ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+          if (x === -STEP) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
         }
-        ctx.stroke()
 
-        // A few ridges catch light, giving the field depth without noise.
-        if (!isMobile && i % 9 === 0 && p > 0.3) {
-          ctx.save()
-          ctx.strokeStyle = `rgba(167, 139, 250, ${(depth * 1.5).toFixed(3)})`
-          ctx.shadowColor = 'rgba(139, 92, 246, 0.5)'
-          ctx.shadowBlur = 12
+        if (row.ridge) {
+          // Soft halo from two cheap strokes instead of a per-frame shadowBlur.
+          ctx.strokeStyle = '#a78bfa'
+          ctx.globalAlpha = Math.min(0.3, row.alpha * 1.9)
+          ctx.lineWidth = 2.6
           ctx.stroke()
-          ctx.restore()
+          ctx.lineWidth = 1
         }
+        ctx.strokeStyle = '#8b5cf6'
+        ctx.globalAlpha = row.alpha
+        ctx.stroke()
       }
+      ctx.globalAlpha = 1
     }
 
-    const tick = () => {
-      time += isMobile ? 0.006 : 0.0085
+    const canRun = () => visible && !document.hidden && !reduced
+
+    const frame = (now) => {
+      raf = 0
+      if (!canRun()) {
+        running = false
+        return
+      }
+      if (frameInterval && lastDraw && now - lastDraw < frameInterval - 1) {
+        raf = requestAnimationFrame(frame)
+        return
+      }
+      const dt = lastDraw ? Math.min(0.05, (now - lastDraw) / 1000) : 0.016
+      lastDraw = now
+      time += dt * TIME_SCALE
       draw()
-      if (running) {
-        // Throttle to ~30fps instead of 60fps for better performance
-        setTimeout(() => {
-          raf = requestAnimationFrame(tick)
-        }, 33)
+      raf = requestAnimationFrame(frame)
+    }
+
+    const sync = () => {
+      if (canRun()) {
+        if (!raf) {
+          running = true
+          lastDraw = 0
+          raf = requestAnimationFrame(frame)
+        }
+      } else {
+        if (raf) cancelAnimationFrame(raf)
+        raf = 0
+        running = false
       }
     }
 
     const onPointerMove = (e) => {
-      const rect = canvas.getBoundingClientRect()
-      pointer.x = e.clientX - rect.left
-      pointer.y = e.clientY - rect.top
+      pointer.clientX = e.clientX
+      pointer.clientY = e.clientY
       pointer.active = true
     }
     const onPointerLeave = () => {
       pointer.active = false
+    }
+    const onScroll = () => {
+      if (pointer.active) layoutDirty = true
     }
 
     resize()
     draw()
 
     if (!reduced) {
-      raf = requestAnimationFrame(tick)
       if (!isMobile) {
         window.addEventListener('pointermove', onPointerMove, { passive: true })
         window.addEventListener('pointerleave', onPointerLeave)
+        window.addEventListener('scroll', onScroll, { passive: true })
       }
+      sync()
     }
 
     const onResize = () => {
       resize()
-      draw()
+      if (reduced || !running) draw()
     }
     window.addEventListener('resize', onResize)
 
-    // Stop rendering when scrolled past or backgrounded.
     const io = new IntersectionObserver(
       ([entry]) => {
-        const shouldRun = entry.isIntersecting && !reduced && !document.hidden
-        if (shouldRun && !running) {
-          running = true
-          raf = requestAnimationFrame(tick)
-        } else if (!shouldRun && running) {
-          running = false
-          cancelAnimationFrame(raf)
-        }
+        visible = entry.isIntersecting
+        sync()
       },
       { threshold: 0 },
     )
     io.observe(canvas)
 
-    const onVisibility = () => {
-      if (document.hidden && running) {
-        running = false
-        cancelAnimationFrame(raf)
-      } else if (!document.hidden && !reduced) {
-        running = true
-        raf = requestAnimationFrame(tick)
-      }
-    }
+    const onVisibility = () => sync()
     document.addEventListener('visibilitychange', onVisibility)
 
     return () => {
+      if (raf) cancelAnimationFrame(raf)
+      raf = 0
       running = false
-      cancelAnimationFrame(raf)
       io.disconnect()
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)
+      window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [isMobile, reduced])

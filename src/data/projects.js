@@ -181,8 +181,8 @@ export const PROJECTS = [
         ],
         accent: "#8b5cf6",
         mockup: "portfolio",
-        github: PROFILE_GITHUB,
-        live: null,
+        github: "https://github.com/Ram0011/Portfolio_gsap",
+        live: "https://ramprakashs-portfolio.vercel.app/",
         caseStudy: {
             overview:
                 "A personal portfolio built with Next.js and Aceternity UI — the meta project, where the deliverable is the presentation itself.",
