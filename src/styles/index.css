@@ -85,6 +85,10 @@
     font-weight: 400;
     line-height: 1.6;
     overflow-x: hidden;
+    /* `clip` keeps horizontal overflow contained without turning <body> into
+       a scroll container, which would break position: sticky descendants
+       (the "How I think" panel) in Safari. */
+    overflow-x: clip;
   }
 
   h1,
@@ -318,12 +322,181 @@
 }
 @media (min-width: 1280px) {
   .hero-name {
-    font-size: clamp(3.5rem, 6.5vw, 8.5rem);
+    /* Capped so the name always fits its 6/12 column at wide viewports. */
+    font-size: clamp(3.5rem, 6.5vw, 7rem);
   }
 }
-@media (min-width: 1536px) {
-  .hero-name {
-    font-size: clamp(4rem, 6.8vw, 12.5rem);
+
+/* ══════════════════════════════════════════════════════════════
+   CODE BUDDY — 3D hero character stage
+   ══════════════════════════════════════════════════════════════ */
+.buddy-stage {
+  position: relative;
+  width: 100%;
+  max-width: 690px;
+  margin-inline: auto;
+  aspect-ratio: 1 / 1.035;
+  border-radius: 28px;
+  -webkit-tap-highlight-color: transparent;
+}
+.buddy-backdrop {
+  inset: -13% -11% -9%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 43% 41% at 50% 45%, rgba(124, 58, 237, 0.3), transparent 70%),
+    radial-gradient(ellipse 28% 24% at 64% 30%, rgba(56, 189, 248, 0.09), transparent 72%),
+    radial-gradient(ellipse 35% 20% at 45% 88%, rgba(139, 92, 246, 0.18), transparent 75%);
+  transition: opacity 0.7s var(--ease-out-expo);
+  opacity: 0.9;
+}
+.buddy-stage[data-ready='true']:hover .buddy-backdrop {
+  opacity: 1;
+}
+.buddy-dots {
+  inset: 3% 5% 12%;
+  z-index: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.17) 1px, transparent 1.3px);
+  background-size: 25px 25px;
+  -webkit-mask-image: radial-gradient(ellipse 48% 46% at 50% 45%, #000 4%, transparent 72%);
+  mask-image: radial-gradient(ellipse 48% 46% at 50% 45%, #000 4%, transparent 72%);
+  opacity: 0.5;
+}
+.buddy-canvas {
+  opacity: 0;
+  transition: opacity 1s var(--ease-out-expo);
+  touch-action: manipulation;
+}
+.buddy-stage[data-ready='true'] .buddy-canvas {
+  opacity: 1;
+}
+.buddy-stage:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 6px;
+}
+.buddy-bottom-fade {
+  height: 20%;
+  background: linear-gradient(
+    to top,
+    var(--color-bg-primary) 0%,
+    var(--color-bg-primary) 26%,
+    rgba(5, 5, 7, 0.94) 42%,
+    rgba(5, 5, 7, 0.6) 64%,
+    rgba(5, 5, 7, 0.2) 84%,
+    transparent 100%
+  );
+}
+
+.buddy-code-card {
+  right: 0.2%;
+  top: 10.5%;
+  width: 158px;
+  padding: 11px 12px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(155deg, rgba(19, 19, 30, 0.93), rgba(8, 8, 13, 0.9));
+  box-shadow:
+    0 24px 55px -24px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transform-origin: 50% 50%;
+  animation: buddyFloat 7s ease-in-out infinite alternate;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out-expo) 0.25s;
+}
+.buddy-stage[data-ready='true'] .buddy-code-card {
+  opacity: 1;
+}
+
+.buddy-bubble-wrap {
+  left: 50%;
+  top: -0.25rem;
+  width: max-content;
+  max-width: 88%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out-expo);
+}
+.buddy-stage[data-ready='true'] .buddy-bubble-wrap {
+  opacity: 1;
+}
+.buddy-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 13px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left-color: rgba(139, 92, 246, 0.6);
+  /* Opaque enough to sit over the live WebGL canvas without backdrop blur —
+     re-blurring a canvas that repaints every frame is a major scroll cost. */
+  background: linear-gradient(140deg, rgba(16, 16, 26, 0.96), rgba(8, 8, 13, 0.93));
+  box-shadow:
+    0 18px 44px -18px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #ece9f6;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  transform-origin: 24% 100%;
+  animation: buddyBubbleIn 0.55s var(--ease-out-expo) both;
+}
+
+.buddy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 16, 0.8);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+@keyframes buddyBubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes buddyFloat {
+  from {
+    transform: translate3d(0, 2px, 0) rotate(4.8deg);
+  }
+  to {
+    transform: translate3d(-5px, -9px, 0) rotate(2.2deg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .buddy-stage {
+    aspect-ratio: 1 / 1.04;
+    /* Keep the stage inside one viewport on shorter laptops and centre it:
+       7rem top + 7rem bottom padding = 14rem of vertical reserve. */
+    max-width: min(690px, calc((100vh - 14rem) / 1.04));
+    max-width: min(690px, calc((100dvh - 14rem) / 1.04));
+  }
+  .buddy-bubble-wrap {
+    left: 0;
+    top: 1%;
+    max-width: 252px;
+    transform: none;
+  }
+}
+@media (max-width: 1023px) {
+  .buddy-stage {
+    max-width: 500px;
+    aspect-ratio: 1 / 0.98;
   }
 }
 

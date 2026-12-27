@@ -21,11 +21,28 @@ export default function Architecture() {
 
   useEffect(() => {
     if (reduced || !svgRef.current) return
+    let ambient = null
     const ctx = gsap.context(() => {
       buildArchitectureTimeline(svgRef.current)
-      architectureAmbient(svgRef.current)
+      ambient = architectureAmbient(svgRef.current)
     }, root)
-    return () => ctx.revert()
+
+    // The ambient edge pulse runs forever; pause it whenever the diagram is
+    // offscreen so it doesn't repaint for nothing while reading other sections.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!ambient) return
+        if (entry.isIntersecting) ambient.resume()
+        else ambient.pause()
+      },
+      { rootMargin: '120px' },
+    )
+    if (root.current) io.observe(root.current)
+
+    return () => {
+      io.disconnect()
+      ctx.revert()
+    }
   }, [reduced])
 
   return (
@@ -139,13 +156,6 @@ function ArchitectureDiagram({ ref, reduced }) {
           <stop offset="0" stopColor="#14141c" />
           <stop offset="1" stopColor="#0b0b11" />
         </linearGradient>
-        <filter id="arch-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="4" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
       </defs>
 
       {/* Layer bands + titles */}
@@ -209,8 +219,20 @@ function ArchitectureDiagram({ ref, reduced }) {
         />
       ))}
 
-      {/* Travelling pulses */}
-      {EDGES.filter((e) => e.pulse).map((e) => (
+      {/* Travelling pulses — layered circles fake the glow without an SVG blur
+          filter, which would re-rasterize on every frame of the motion path */}
+      {EDGES.filter((e) => e.pulse).flatMap((e) => [
+        <circle
+          key={`p-halo-${e.id}`}
+          data-arch-pulse={e.layer}
+          data-arch-pulse-edge={e.id}
+          cx={e.x1}
+          cy={e.y1}
+          r="10"
+          fill="#8b5cf6"
+          fillOpacity="0.18"
+          opacity="0"
+        />,
         <circle
           key={`p-${e.id}`}
           data-arch-pulse={e.layer}
@@ -219,10 +241,9 @@ function ArchitectureDiagram({ ref, reduced }) {
           cy={e.y1}
           r="4"
           fill="#c4b5fd"
-          filter="url(#arch-glow)"
           opacity="0"
-        />
-      ))}
+        />,
+      ])}
 
       {/* Nodes, grouped per layer so the timeline can stage them */}
       {[0, 1, 2, 3].map((layer) => (

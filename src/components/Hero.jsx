@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ArrowDown } from "lucide-react";
 import HeroBackground from "./HeroBackground.jsx";
-import Workstation from "./Workstation.jsx";
+import CodeBuddy from "./CodeBuddy.jsx";
 import { PERSON } from "../data/constants.js";
 import {
     buildHeroTimeline,
@@ -16,7 +16,7 @@ import { useCursorAttrs } from "../context/CursorContext.jsx";
 
 /**
  * The statement, not a resume headline. Left-aligned composition, oversized
- * type, wave field behind, workstation anchoring the lower right.
+ * type, wave field behind, live 3D code buddy anchoring the lower right.
  *
  * `introDone` gates the entrance so the reveal starts the instant the preloader
  * splits — never before.
@@ -31,7 +31,7 @@ export default function Hero({ introDone, navRef }) {
     const stackRef = useRef(null);
     const accentRef = useRef(null);
     const meshRef = useRef(null);
-    const workstationRef = useRef(null);
+    const characterRef = useRef(null);
     const indicatorRef = useRef(null);
     const indicatorLineRef = useRef(null);
 
@@ -60,7 +60,7 @@ export default function Hero({ introDone, navRef }) {
                     stackLine: stackRef.current,
                     accentLine: accentRef.current,
                     mesh: meshRef.current,
-                    workstation: workstationRef.current,
+                    character: characterRef.current,
                     indicator: indicatorRef.current,
                 });
                 heroSplit = built;
@@ -68,7 +68,7 @@ export default function Hero({ introDone, navRef }) {
                 heroScrollOut({
                     section: section.current,
                     content: contentRef.current,
-                    workstation: workstationRef.current,
+                    character: characterRef.current,
                 });
 
                 scrollIndicatorLoop(indicatorLineRef.current);
@@ -86,7 +86,7 @@ export default function Hero({ introDone, navRef }) {
         <section
             ref={section}
             id="hero"
-            className="relative flex min-h-screen flex-col justify-center overflow-hidden pt-28 pb-16 lg:pt-32"
+            className="relative flex min-h-screen flex-col justify-center overflow-hidden pt-28 pb-16 lg:py-28"
         >
             {/* Wave field */}
             <div ref={meshRef} className="absolute inset-0 -z-10">
@@ -94,22 +94,22 @@ export default function Hero({ introDone, navRef }) {
                 <div className="absolute inset-0 bg-gradient-to-b from-bg-primary/85 via-transparent to-bg-primary" />
             </div>
 
-            {/* Ambient key light, top right */}
+            {/* Ambient key light, top right — pure gradient, no blur filter */}
             <div
                 aria-hidden="true"
-                className="absolute -right-[15%] -top-[10%] -z-10 h-[70vh] w-[70vw] rounded-full opacity-60 blur-[130px]"
+                className="absolute -right-[14%] -top-[22%] -z-10 h-[85vh] w-[85vw] opacity-70"
                 style={{
                     background:
-                        "radial-gradient(circle, rgba(124,58,237,0.22), transparent 68%)",
+                        "radial-gradient(circle, rgba(124,58,237,0.20) 0%, rgba(124,58,237,0.09) 28%, rgba(124,58,237,0.025) 52%, transparent 70%)",
                 }}
             />
 
             <div className="container-page relative">
-                <div className="grid items-end gap-12 lg:grid-cols-12 lg:gap-8">
+                <div className="grid items-start gap-12 lg:grid-cols-12 lg:items-center lg:gap-8">
                     {/* ── Type composition ─────────────────────────────── */}
                     <div
                         ref={contentRef}
-                        className="lg:col-span-7 xl:col-span-6"
+                        className="lg:col-span-6"
                     >
                         <div className="flex gap-6 lg:gap-8">
                             {/* Vertical accent rule that grows on entrance */}
@@ -183,12 +183,12 @@ export default function Hero({ introDone, navRef }) {
                         </div>
                     </div>
 
-                    {/* ── Workstation ──────────────────────────────────── */}
+                    {/* ── 3D code buddy ────────────────────────────────── */}
                     <div
-                        ref={workstationRef}
-                        className="relative lg:col-span-5 lg:pb-6 xl:col-span-6"
+                        ref={characterRef}
+                        className="relative lg:col-span-6"
                     >
-                        <Workstation className="mx-auto w-full max-w-[560px] lg:max-w-none" />
+                        <CodeBuddy introDone={introDone} />
                     </div>
                 </div>
             </div>
