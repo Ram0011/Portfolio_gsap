@@ -129,7 +129,7 @@ export function applyModelPose(model, pose, extras) {
   underLip.visible = closedAmt > 0.05
   if (underLip.visible) {
     underLip.position.set(pose.mouthShiftX, mouth.underLipBaseY - open * 0.02, underLip.position.z)
-    underLip.scale.set(0.05, 0.0125 * closedAmt, 0.012)
+    underLip.scale.set(0.058, 0.0125 * closedAmt, 0.012)
   }
 
   openMouth.visible = open > 0.08
@@ -204,6 +204,10 @@ export function createCoderModel() {
   body.torso.add(headPivot)
 
   head.group.position.set(0, 0.75, 0.015)
+  // Pixar-kid proportions from the reference: a bigger head (wider than it is
+  // tall-scaled) so the face — eyes, glasses, smile — carries the character.
+  // Everything facial is a child of this group, so alignment is preserved.
+  head.group.scale.set(1.3, 1.12, 1.18)
   headPivot.add(head.group)
 
   body.root.traverse((obj) => {

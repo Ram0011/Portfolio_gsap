@@ -26,7 +26,9 @@ export function buildArchitectureTimeline(root) {
   })
   gsap.set(layers, { opacity: 0, y: 22 })
   gsap.set(pulses, { opacity: 0 })
-  gsap.set(steps, { opacity: 0.25 })
+  // No [data-arch-step] elements exist in the markup today (the step list is
+  // animated by RevealGroup), so guard: gsap.set on an empty target warns.
+  if (steps.length) gsap.set(steps, { opacity: 0.25 })
 
   const tl = gsap.timeline({
     scrollTrigger: {

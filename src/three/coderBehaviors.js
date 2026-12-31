@@ -22,7 +22,7 @@ export function createPose() {
     browRaiseR: 0.004,
     browTiltL: 0,
     browTiltR: 0,
-    smile: 0.45,
+    smile: 0.55,
     mouthOpen: 0,
     mouthWide: 1,
     mouthTilt: 0,
@@ -108,6 +108,9 @@ const BEHAVIORS = {
     duration: 3.7,
     weight: 0,
     lock: 0.5,
+    // After the wave he settles into the glasses-adjust pose — the hero's
+    // signature resting look — before the random cycle takes over.
+    next: 'glasses',
     message: 'Hey! Welcome to my code corner.',
     apply(t, p) {
       const raise = envelope(t, 0.02, 0.58, 2.95, 3.55)
@@ -163,7 +166,7 @@ const BEHAVIORS = {
       p.headPitch = Math.sin(t * 0.55 + 1) * 0.028
       p.torsoYaw = Math.sin(t * 0.42) * 0.025
       p.torsoRoll = Math.sin(t * 0.6) * 0.012
-      p.smile = 0.45 + 0.07 * Math.sin(t * 0.9 + 0.4)
+      p.smile = 0.55 + 0.07 * Math.sin(t * 0.9 + 0.4)
       p.eyeX = Math.sin(t * 0.85) * 0.14
       p.eyeY = Math.sin(t * 0.62 + 1) * 0.09
       p.gTarget.x += Math.sin(t * 0.6) * 0.02
@@ -262,9 +265,9 @@ const BEHAVIORS = {
 
       // Index finger rests against the cheek while the hand props up the chin.
       p.gTarget.set(
-        lerp(0.88, 0.37, env),
-        lerp(-1.02, 0.47, env) + Math.sin(t * 2.2) * 0.01 * env,
-        lerp(0.14, 0.635, env),
+        lerp(0.88, 0.39, env),
+        lerp(-1.02, 0.53, env) + Math.sin(t * 2.2) * 0.01 * env,
+        lerp(0.14, 0.66, env),
       )
       p.gPole.set(lerp(0.45, 0.95, env), lerp(0, -0.72, env), lerp(-1.0, 0.3, env))
       p.gWrist.set(
@@ -329,9 +332,9 @@ const BEHAVIORS = {
       p.mouthWide = 0.9
 
       p.gTarget.set(
-        lerp(0.37, 0.66, env),
-        lerp(0.47, 0.84, env) + Math.sin(t * 4.4) * 0.016 * env + hop * 0.045,
-        lerp(0.635, 0.48, env),
+        lerp(0.39, 0.66, env),
+        lerp(0.53, 0.88, env) + Math.sin(t * 4.4) * 0.016 * env + hop * 0.045,
+        lerp(0.66, 0.48, env),
       )
       p.gPole.set(lerp(0.95, 0.86, env), lerp(-0.72, -0.5, env), lerp(0.3, 0.12, env))
       p.gWrist.set(
@@ -446,10 +449,11 @@ const BEHAVIORS = {
       p.blink = envelope(t, 1.85, 1.93, 2.02, 2.12)
 
       // Fingers slide up the temple of the frames and nudge them higher.
+      // Wrist stays below/right of the temple — the extended index bridges it.
       p.gTarget.set(
-        lerp(0.88, 0.67, env),
-        lerp(-1.02, 0.88, env) + push * 0.055,
-        lerp(0.14, 0.64, env),
+        lerp(0.88, 0.6, env),
+        lerp(-1.02, 0.95, env) + push * 0.055,
+        lerp(0.14, 0.62, env),
       )
       p.gPole.set(lerp(0.45, 0.95, env), lerp(0, -0.52, env), lerp(-1.0, 0.22, env))
       p.gWrist.set(
@@ -458,11 +462,11 @@ const BEHAVIORS = {
         lerp(0.1, Math.PI - 0.26, env),
       )
       curls(p.gCurls, [
-        lerp(0.42, 0.22, env),
-        lerp(0.48, 0.62, env),
-        lerp(0.54, 0.82, env),
-        lerp(0.6, 0.94, env),
-        lerp(0.32, 0.28, env),
+        lerp(0.42, 0.15, env),
+        lerp(0.48, 0.85, env),
+        lerp(0.54, 1.0, env),
+        lerp(0.6, 1.05, env),
+        lerp(0.32, 0.35, env),
       ])
     },
   },

@@ -84,7 +84,7 @@ export function createCoderScene(canvas, options = {}) {
   const roomEnv = new RoomEnvironment()
   const envTarget = pmrem.fromScene(roomEnv, 0.04)
   scene.environment = envTarget.texture
-  scene.environmentIntensity = 0.28
+  scene.environmentIntensity = 0.34
   pmrem.dispose()
 
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 40)
@@ -92,10 +92,10 @@ export function createCoderScene(canvas, options = {}) {
   camera.lookAt(0, 0.32, 0)
 
   // ── Lighting: warm key, violet fill, magenta + cyan rims ──
-  const hemi = new THREE.HemisphereLight(0xb7a4ff, 0x1a0f2c, 0.55)
+  const hemi = new THREE.HemisphereLight(0xb7a4ff, 0x1a0f2c, 0.7)
   scene.add(hemi)
 
-  const key = new THREE.DirectionalLight(0xfff1e6, 2.4)
+  const key = new THREE.DirectionalLight(0xfff1e6, 2.2)
   key.position.set(-3.2, 4.2, 5.2)
   key.target.position.set(0, 0.45, 0)
   key.castShadow = true
@@ -436,11 +436,11 @@ export function createCoderScene(canvas, options = {}) {
     const aspect = w / h
     camera.aspect = aspect
     const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)
-    const distH = 4.16 / 2 / halfTan
+    const distH = 3.98 / 2 / halfTan
     const distW = 3.56 / 2 / (halfTan * aspect)
     const dist = Math.max(distH, distW) * 1.015
     camera.position.set(0.2, 0.6, dist)
-    camera.lookAt(0, 0.33, 0)
+    camera.lookAt(0, 0.36, 0)
     camera.updateProjectionMatrix()
 
     if (reduced) renderStatic()

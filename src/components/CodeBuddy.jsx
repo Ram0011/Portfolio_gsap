@@ -11,7 +11,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion.js'
  * text. The wrapper owns the DOM chrome (speech bubble, code chip, status pill)
  * and feeds lifecycle + accessibility events into the scene controller.
  */
-export default function CodeBuddy({ className = '', introDone = true }) {
+export default function CodeBuddy({ className = '', introDone = true, introExiting = false }) {
   const canvasRef = useRef(null)
   const sceneRef = useRef(null)
   const [ready, setReady] = useState(false)
@@ -23,6 +23,14 @@ export default function CodeBuddy({ className = '', introDone = true }) {
   const cursorAttrs = useCursorAttrs('expand', 'Say hi')
 
   useEffect(() => {
+    // Held until the preloader starts exiting. Importing the Three.js chunk
+    // here used to happen behind the count, and parsing it plus building the
+    // scene (PMREM, shader compiles, first render) blocked the main thread
+    // for hundreds of ms — the count froze, then GSAP jumped to catch up.
+    // Starting at the split gives the chunk the whole reveal to load under,
+    // and the canvas already fades in via its opacity transition on ready.
+    if (!introDone && !introExiting) return
+
     let cancelled = false
     let scene = null
 
@@ -56,7 +64,7 @@ export default function CodeBuddy({ className = '', introDone = true }) {
       sceneRef.current = null
       scene?.dispose()
     }
-  }, [reduced, isMobile])
+  }, [reduced, isMobile, introDone, introExiting])
 
   // Begin the experience (greeting wave) once the preloader has cleared and
   // the scene chunk is ready. On repeat visits `introDone` starts true.
@@ -102,7 +110,7 @@ export default function CodeBuddy({ className = '', introDone = true }) {
             build.ts
           </span>
         </div>
-        <div className="font-mono text-[10.5px] leading-[1.8] tracking-[-0.01em] text-text-secondary">
+        <div className="font-mono text-[11.5px] leading-[1.75] tracking-[-0.01em] text-text-secondary">
           <div>
             <span className="text-[#a78bfa]">while</span> (<span className="text-[#7dd3fc]">curious</span>) {'{'}
           </div>

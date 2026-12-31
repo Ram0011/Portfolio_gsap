@@ -264,7 +264,7 @@ export function buildStageFx(scene, { lowPower = false } = {}) {
       s.vx = Math.cos(a) * Math.sin(b) * speed
       s.vy = Math.abs(Math.cos(b)) * speed * 0.95 + 0.25
       s.vz = Math.sin(a) * Math.sin(b) * speed * 0.45
-      s.baseScale = 0.12 + Math.random() * 0.17
+      s.baseScale = 0.09 + Math.random() * 0.12
       s.sprite.position.set(
         origin.x + (Math.random() - 0.5) * spread,
         origin.y + (Math.random() - 0.5) * spread * 0.8,

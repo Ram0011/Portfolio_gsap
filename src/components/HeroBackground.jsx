@@ -10,12 +10,17 @@ import { useReducedMotion } from '../hooks/useReducedMotion.js'
  * viewport or the tab is hidden. Under reduced motion it paints a single
  * static frame and stops.
  */
-export default function HeroBackground({ className = '' }) {
+export default function HeroBackground({ className = '', active = true }) {
   const canvasRef = useRef(null)
   const isMobile = useIsMobile()
   const reduced = useReducedMotion()
 
   useEffect(() => {
+    // While the preloader is counting the canvas is hidden behind an opaque
+    // overlay — painting it just burns frames the counter needs. The loop
+    // starts when the preloader exits (Hero passes `active`).
+    if (!active) return
+
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d', { alpha: true })
@@ -244,7 +249,7 @@ export default function HeroBackground({ className = '' }) {
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [isMobile, reduced])
+  }, [isMobile, reduced, active])
 
   return (
     <canvas

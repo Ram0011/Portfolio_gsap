@@ -388,9 +388,9 @@
 
 .buddy-code-card {
   right: 0.2%;
-  top: 10.5%;
-  width: 158px;
-  padding: 11px 12px 10px;
+  top: 8.5%;
+  width: 186px;
+  padding: 12px 14px 11px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: linear-gradient(155deg, rgba(19, 19, 30, 0.93), rgba(8, 8, 13, 0.9));
@@ -422,7 +422,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 9px 13px 10px;
+  padding: 10px 15px 11px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-left-color: rgba(139, 92, 246, 0.6);
@@ -434,7 +434,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
   color: #ece9f6;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.45;
   text-align: left;
@@ -489,7 +489,7 @@
   .buddy-bubble-wrap {
     left: 0;
     top: 1%;
-    max-width: 252px;
+    max-width: 296px;
     transform: none;
   }
 }
