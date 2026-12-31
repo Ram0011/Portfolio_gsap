@@ -38,7 +38,7 @@ export function createMaterials() {
   const clothBump = makeClothBump()
 
   return {
-    skin: physical(0xdd9a74, {
+    skin: physical(0xda9264, {
       roughness: 0.58,
       sheen: 0.26,
       sheenRoughness: 0.65,
@@ -46,24 +46,24 @@ export function createMaterials() {
       clearcoat: 0.02,
       clearcoatRoughness: 0.6,
     }),
-    skinShade: physical(0xc2825f, {
+    skinShade: physical(0xbd7f5c, {
       roughness: 0.6,
       sheen: 0.2,
       sheenColor: new THREE.Color(0xffb894),
     }),
-    skinWarm: physical(0xe6a67e, {
+    skinWarm: physical(0xe09a6c, {
       roughness: 0.54,
       sheen: 0.34,
       sheenColor: new THREE.Color(0xffcdb2),
     }),
-    freckle: physical(0xb57e60, { roughness: 0.78 }),
+    freckle: physical(0xc48a68, { roughness: 0.78 }),
     lip: physical(0xb36a5c, { roughness: 0.56 }),
     lipSoft: physical(0xc07a6a, { roughness: 0.58 }),
     mouthDark: physical(0x38161f, { roughness: 0.52 }),
     tongue: physical(0xd2848c, { roughness: 0.52 }),
     teeth: physical(0xfff8ef, { roughness: 0.3 }),
 
-    hair: physical(0x241710, {
+    hair: physical(0x2c1e13, {
       roughness: 0.55,
       sheen: 0.4,
       sheenRoughness: 0.52,
@@ -71,7 +71,7 @@ export function createMaterials() {
       clearcoat: 0.05,
       clearcoatRoughness: 0.62,
     }),
-    hairMid: physical(0x2b1b12, {
+    hairMid: physical(0x38251a, {
       roughness: 0.57,
       sheen: 0.37,
       sheenRoughness: 0.54,
@@ -79,7 +79,7 @@ export function createMaterials() {
       clearcoat: 0.045,
       clearcoatRoughness: 0.64,
     }),
-    hairSoft: physical(0x332015, {
+    hairSoft: physical(0x40301f, {
       roughness: 0.58,
       sheen: 0.35,
       sheenRoughness: 0.56,
@@ -87,7 +87,7 @@ export function createMaterials() {
     }),
     brow: physical(0x2a1c14, { roughness: 0.62 }),
 
-    hoodie: physical(0x5a3fa3, {
+    hoodie: physical(0x6353ac, {
       roughness: 0.93,
       sheen: 0.18,
       sheenRoughness: 0.6,
@@ -95,7 +95,7 @@ export function createMaterials() {
       bumpMap: clothBump,
       bumpScale: 0.045,
     }),
-    hoodieDark: physical(0x463184, {
+    hoodieDark: physical(0x53409c, {
       roughness: 0.94,
       sheen: 0.16,
       sheenRoughness: 0.62,
@@ -103,7 +103,7 @@ export function createMaterials() {
       bumpMap: clothBump,
       bumpScale: 0.045,
     }),
-    hoodieDeep: physical(0x30215e, {
+    hoodieDeep: physical(0x3d2c7a, {
       roughness: 0.95,
       sheen: 0.12,
       sheenRoughness: 0.66,
@@ -134,11 +134,11 @@ export function createMaterials() {
 
     eyeWhite: physical(0xf9f4ee, { roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.14 }),
     irisRing: physical(0x1d1410, { roughness: 0.24, clearcoat: 0.8 }),
-    iris: physical(0x7a4a28, { roughness: 0.26, clearcoat: 0.7, clearcoatRoughness: 0.16 }),
+    iris: physical(0x6e3f1e, { roughness: 0.26, clearcoat: 0.7, clearcoatRoughness: 0.16 }),
     irisInner: physical(0xb47a42, {
       roughness: 0.32,
       emissive: new THREE.Color(0x4a2c12),
-      emissiveIntensity: 0.2,
+      emissiveIntensity: 0.3,
     }),
     pupil: physical(0x06060a, { roughness: 0.14, clearcoat: 1 }),
     eyeGlint: new THREE.MeshBasicMaterial({ color: 0xffffff }),
@@ -153,10 +153,10 @@ export function createMaterials() {
       roughness: 0.25,
       metalness: 0.1,
     }),
-    glyph: physical(0xdcd3fa, {
+    glyph: physical(0xf2ecff, {
       roughness: 0.6,
       emissive: new THREE.Color(0x7c5cff),
-      emissiveIntensity: 0.22,
+      emissiveIntensity: 0.35,
     }),
   }
 }

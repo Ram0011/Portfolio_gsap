@@ -19,14 +19,21 @@ const Lab = lazy(() => import('../components/Lab.jsx'))
 const Contact = lazy(() => import('../components/Contact.jsx'))
 const Footer = lazy(() => import('../components/Footer.jsx'))
 
-export default function Home({ introDone }) {
+export default function Home({ introDone, introExiting = false }) {
   const navRef = useRef(null)
+
+  // Measuring starts only once the preloader is exiting. Before that, every
+  // lazy chunk landing behind the overlay changes the page height and would
+  // fire a full ScrollTrigger.refresh() — a layout-thrash storm that froze
+  // the loading count. By the exit the chunks have settled behind the split.
+  const started = introDone || introExiting
 
   // Lazy sections change document height as they mount; ScrollTrigger has to
   // remeasure or every trigger below them fires at the wrong point. Observe
   // the main column and refresh once heights settle instead of guessing a
   // fixed delay that may fire before the chunks resolve.
   useEffect(() => {
+    if (!started) return
     let raf = 0
     let timer = 0
     let lastHeight = -1
@@ -64,7 +71,7 @@ export default function Home({ introDone }) {
       cancelAnimationFrame(raf)
       ro.disconnect()
     }
-  }, [])
+  }, [started])
 
   return (
     <>
@@ -76,22 +83,30 @@ export default function Home({ introDone }) {
         <About />
         <Capabilities />
 
-        <Suspense fallback={<SectionSkeleton />}>
-          <TechStack />
-          <Projects />
-          <Architecture />
-          <Experience />
-          <Education />
-          <Certifications />
-          <Philosophy />
-          <Lab />
-          <Contact />
-        </Suspense>
+        {/* Mounted only once the intro starts exiting: rendering nine
+            sections behind the opaque preloader bought nothing and its
+            chunk arrivals kept interrupting the count. The hero is a full
+            viewport, so nothing below the fold is missed meanwhile. */}
+        {started && (
+          <Suspense fallback={<SectionSkeleton />}>
+            <TechStack />
+            <Projects />
+            <Architecture />
+            <Experience />
+            <Education />
+            <Certifications />
+            <Philosophy />
+            <Lab />
+            <Contact />
+          </Suspense>
+        )}
       </main>
 
-      <Suspense fallback={null}>
-        <Footer />
-      </Suspense>
+      {started && (
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
+      )}
     </>
   )
 }

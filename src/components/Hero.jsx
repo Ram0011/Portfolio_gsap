@@ -21,7 +21,7 @@ import { useCursorAttrs } from "../context/CursorContext.jsx";
  * `introDone` gates the entrance so the reveal starts the instant the preloader
  * splits — never before.
  */
-export default function Hero({ introDone, navRef }) {
+export default function Hero({ introDone, introExiting = false, navRef }) {
     const section = useRef(null);
     const contentRef = useRef(null);
     const greetingRef = useRef(null);
@@ -90,7 +90,8 @@ export default function Hero({ introDone, navRef }) {
         >
             {/* Wave field */}
             <div ref={meshRef} className="absolute inset-0 -z-10">
-                <HeroBackground />
+                {/* Loop is held while the preloader counts — see CodeBuddy. */}
+                <HeroBackground active={introDone || introExiting} />
                 <div className="absolute inset-0 bg-gradient-to-b from-bg-primary/85 via-transparent to-bg-primary" />
             </div>
 
@@ -188,7 +189,7 @@ export default function Hero({ introDone, navRef }) {
                         ref={characterRef}
                         className="relative lg:col-span-6"
                     >
-                        <CodeBuddy introDone={introDone} />
+                        <CodeBuddy introDone={introDone} introExiting={introExiting} />
                     </div>
                 </div>
             </div>

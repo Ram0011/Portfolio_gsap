@@ -18,7 +18,7 @@ export const getLenis = () => lenisInstance
  * rAF loop instead of competing for frames. Skipped entirely under reduced
  * motion, where native scroll is the correct behaviour.
  */
-export function useLenis() {
+export function useLenis(introStarted = true) {
   const reduced = useReducedMotion()
   const ref = useRef(null)
 
@@ -43,7 +43,10 @@ export function useLenis() {
     gsap.ticker.add(raf)
     gsap.ticker.lagSmoothing(0)
 
-    ScrollTrigger.refresh()
+    // No ScrollTrigger.refresh() here: measuring every trigger on init is a
+    // long main-thread task, and on a first visit it landed right in the
+    // middle of the preloader count. The effect below refreshes once the
+    // intro starts exiting (immediately on repeat visits).
 
     return () => {
       gsap.ticker.remove(raf)
@@ -53,6 +56,13 @@ export function useLenis() {
       lenisInstance = null
     }
   }, [reduced])
+
+  // One measuring pass once the preloader is exiting (or right away when
+  // there is no intro to protect). Scroll is locked until then, so nothing
+  // can be mis-measured by waiting.
+  useEffect(() => {
+    if (introStarted) ScrollTrigger.refresh()
+  }, [introStarted])
 
   return ref
 }

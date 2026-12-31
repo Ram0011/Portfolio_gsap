@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { afterFonts, revealHeading } from '../animations/scrollAnimations.js'
 import { useReducedMotion } from '../hooks/useReducedMotion.js'
+import { useIntroStarted } from '../context/IntroContext.jsx'
 
 /**
  * Section index marker — "01 — ABOUT" with a rule that draws itself.
@@ -9,9 +10,10 @@ import { useReducedMotion } from '../hooks/useReducedMotion.js'
 export function SectionLabel({ index, label, className = '' }) {
   const ref = useRef(null)
   const reduced = useReducedMotion()
+  const started = useIntroStarted()
 
   useEffect(() => {
-    if (reduced || !ref.current) return
+    if (!started || reduced || !ref.current) return
     const ctx = gsap.context(() => {
       // One trigger for the whole label instead of two competing ones.
       gsap
@@ -41,7 +43,7 @@ export function SectionLabel({ index, label, className = '' }) {
         )
     }, ref)
     return () => ctx.revert()
-  }, [reduced])
+  }, [started, reduced])
 
   return (
     <div ref={ref} className={`flex items-center gap-4 ${className}`}>
@@ -63,9 +65,10 @@ export function SectionLabel({ index, label, className = '' }) {
 export function RevealHeading({ children, as: Tag = 'h2', className = '', stagger, delay }) {
   const ref = useRef(null)
   const reduced = useReducedMotion()
+  const started = useIntroStarted()
 
   useEffect(() => {
-    if (reduced || !ref.current) return
+    if (!started || reduced || !ref.current) return
     let handle = null
     const cancel = afterFonts(() => {
       handle = revealHeading(ref.current, { trigger: ref.current, stagger, delay })
@@ -74,7 +77,7 @@ export function RevealHeading({ children, as: Tag = 'h2', className = '', stagge
       cancel()
       handle?.revert()
     }
-  }, [reduced, stagger, delay])
+  }, [started, reduced, stagger, delay])
 
   return (
     <Tag ref={ref} className={className}>
@@ -87,9 +90,10 @@ export function RevealHeading({ children, as: Tag = 'h2', className = '', stagge
 export function Reveal({ children, className = '', y = 26, delay = 0, as: Tag = 'div' }) {
   const ref = useRef(null)
   const reduced = useReducedMotion()
+  const started = useIntroStarted()
 
   useEffect(() => {
-    if (reduced || !ref.current) return
+    if (!started || reduced || !ref.current) return
     const ctx = gsap.context(() => {
       gsap.from(ref.current, {
         y,
@@ -101,7 +105,7 @@ export function Reveal({ children, className = '', y = 26, delay = 0, as: Tag = 
       })
     }, ref)
     return () => ctx.revert()
-  }, [reduced, y, delay])
+  }, [started, reduced, y, delay])
 
   return (
     <Tag ref={ref} className={className}>
@@ -114,9 +118,10 @@ export function Reveal({ children, className = '', y = 26, delay = 0, as: Tag = 
 export function RevealGroup({ children, selector = '[data-reveal-item]', className = '', y = 30, stagger = 0.09, as: Tag = 'div' }) {
   const ref = useRef(null)
   const reduced = useReducedMotion()
+  const started = useIntroStarted()
 
   useEffect(() => {
-    if (reduced || !ref.current) return
+    if (!started || reduced || !ref.current) return
     const ctx = gsap.context(() => {
       const items = gsap.utils.toArray(selector, ref.current)
       if (!items.length) return
@@ -130,7 +135,7 @@ export function RevealGroup({ children, selector = '[data-reveal-item]', classNa
       })
     }, ref)
     return () => ctx.revert()
-  }, [reduced, selector, y, stagger])
+  }, [started, reduced, selector, y, stagger])
 
   return (
     <Tag ref={ref} className={className}>

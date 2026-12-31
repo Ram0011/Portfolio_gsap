@@ -97,7 +97,7 @@ function buildTorso(materials) {
 
   // Folded hood / ribbed collar wrapped snugly around the neck.
   const collar = new THREE.Mesh(
-    new THREE.TorusGeometry(0.358, 0.068, 14, 52),
+    new THREE.TorusGeometry(0.358, 0.078, 14, 52),
     materials.hoodieDark,
   )
   collar.rotation.x = Math.PI / 2 + 0.12
@@ -118,21 +118,26 @@ function buildTorso(materials) {
   hoodBack.castShadow = true
   torso.add(hoodBack)
 
-  // Kangaroo pocket, flush against the lower chest.
+  // Kangaroo pocket, flush against the lower chest — same fabric as the body
+  // (the reference pocket reads through its angled openings, not contrast),
+  // tilted to hug the belly slope so no edge floats off the torso.
   const pocket = new THREE.Group()
-  pocket.position.set(0, -0.87, 0.452)
-  const pouch = new THREE.Mesh(roundedBox(0.63, 0.315, 0.082, 0.04, 4), materials.hoodieDark)
+  pocket.position.set(0, -0.88, 0.446)
+  pocket.rotation.x = 0.1
+  const pouch = new THREE.Mesh(roundedBox(0.66, 0.34, 0.06, 0.04, 4), materials.hoodie)
   pouch.castShadow = true
   pouch.receiveShadow = true
   pocket.add(pouch)
 
-  const pocketLip = new THREE.Mesh(roundedBox(0.5, 0.042, 0.026, 0.013, 2), materials.hoodieDeep)
-  pocketLip.position.set(0, 0.142, 0.044)
+  const pocketLip = new THREE.Mesh(roundedBox(0.52, 0.035, 0.03, 0.013, 2), materials.hoodieDark)
+  pocketLip.position.set(0, 0.148, 0.034)
   pocket.add(pocketLip)
 
   for (const side of [-1, 1]) {
-    const seam = new THREE.Mesh(roundedBox(0.042, 0.235, 0.026, 0.012, 2), materials.hoodieDeep)
-    seam.position.set(side * 0.272, 0.03, 0.042)
+    // Same fabric as the pouch — the angled openings read through relief
+    // and shadow, not a dark outline drawn on the belly.
+    const seam = new THREE.Mesh(roundedBox(0.036, 0.24, 0.03, 0.012, 2), materials.hoodie)
+    seam.position.set(side * 0.28, 0.03, 0.034)
     seam.rotation.z = side * 0.56
     pocket.add(seam)
   }
@@ -152,16 +157,16 @@ function buildTorso(materials) {
       new THREE.Vector3(side * 0.004, -0.47, 0.146),
     ]
     const curveStr = new THREE.CatmullRomCurve3(pts)
-    const cord = new THREE.Mesh(new THREE.TubeGeometry(curveStr, 18, 0.0155, 6, false), materials.cord)
+    const cord = new THREE.Mesh(new THREE.TubeGeometry(curveStr, 18, 0.019, 6, false), materials.cord)
     cord.castShadow = true
     pivot.add(cord)
 
-    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), materials.cord)
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), materials.cord)
     knot.position.set(side * 0.002, -0.014, 0.008)
     pivot.add(knot)
 
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.0205, 0.018, 0.078, 12), materials.metalLight)
-    tip.position.set(side * 0.004 - side * 0.004, -0.505, 0.144)
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.0205, 0.09, 12), materials.metalLight)
+    tip.position.set(side * 0.004 - side * 0.004, -0.51, 0.144)
     tip.rotation.z = side * 0.05
     pivot.add(tip)
     torso.add(pivot)
@@ -170,15 +175,15 @@ function buildTorso(materials) {
 
   // Embroidered "</>" on the chest.
   const glyph = new THREE.Group()
-  glyph.position.set(0.315, -0.36, 0.479)
-  glyph.rotation.y = 0.44
-  const r = 0.018
+  glyph.position.set(0.33, -0.325, 0.485)
+  glyph.rotation.y = 0.5
+  const r = 0.021
   bar(glyph, [-0.132, 0, 0], [-0.058, 0.06, 0], r, materials.glyph)
   bar(glyph, [-0.132, 0, 0], [-0.058, -0.06, 0], r, materials.glyph)
   bar(glyph, [0.03, 0.066, 0], [-0.016, -0.066, 0], r, materials.glyph)
   bar(glyph, [0.132, 0, 0], [0.058, 0.06, 0], r, materials.glyph)
   bar(glyph, [0.132, 0, 0], [0.058, -0.06, 0], r, materials.glyph)
-  glyph.scale.setScalar(1.05)
+  glyph.scale.setScalar(1.22)
   torso.add(glyph)
 
   return { torso, strings }

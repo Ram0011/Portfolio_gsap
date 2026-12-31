@@ -327,13 +327,14 @@ function faceDecal(x, y, lift = 0.002) {
 
 function buildEye(side, materials) {
   const eye = new THREE.Group()
-  eye.position.set(side * 0.186, 0.076, 0.438)
+  eye.position.set(side * 0.19, 0.07, 0.438)
 
-  // Sclera — calm, slightly hooded almond.
-  const ER = 0.133
-  const SX = 1.02
-  const SY = 0.88
-  const SZ = 0.56
+  // Sclera — big, round, wide-open like the reference (lids below cover far
+  // less of it than a naturalistic eye would).
+  const ER = 0.15
+  const SX = 1.04
+  const SY = 0.96
+  const SZ = 0.52
   const sclera = new THREE.Mesh(new THREE.SphereGeometry(ER, 24, 18), materials.eyeWhite)
   sclera.scale.set(SX, SY, SZ)
   eye.add(sclera)
@@ -344,8 +345,8 @@ function buildEye(side, materials) {
   const lids = new THREE.Group()
   lids.rotation.z = side * 0.075
   const LID_R = ER + 0.006
-  const LID_T = 0.79
-  const LID_B = 0.8
+  const LID_T = 0.6
+  const LID_B = 0.66
   const LID_SZ = SZ + 0.05
 
   const capTop = new THREE.Mesh(
@@ -390,33 +391,35 @@ function buildEye(side, materials) {
 
   // Gaze rig: limbal ring → amber iris → inner glow → pupil → glints
   const iris = new THREE.Group()
-  iris.position.set(0, 0, 0.052)
+  // Sclera front sits at ER*SZ = 0.078 — the iris stack must sit proud of it
+  // or the bigger eyeball swallows the iris entirely.
+  iris.position.set(0, 0, 0.07)
 
-  const ring = new THREE.Mesh(new THREE.SphereGeometry(0.078, 20, 14), materials.irisRing)
+  const ring = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), materials.irisRing)
   ring.scale.set(1, 1, 0.28)
   iris.add(ring)
 
-  const amber = new THREE.Mesh(new THREE.SphereGeometry(0.064, 18, 14), materials.iris)
+  const amber = new THREE.Mesh(new THREE.SphereGeometry(0.075, 18, 14), materials.iris)
   amber.scale.set(1, 1, 0.28)
   amber.position.z = 0.008
   iris.add(amber)
 
-  const inner = new THREE.Mesh(new THREE.SphereGeometry(0.044, 16, 12), materials.irisInner)
+  const inner = new THREE.Mesh(new THREE.SphereGeometry(0.052, 16, 12), materials.irisInner)
   inner.scale.set(1, 1, 0.26)
   inner.position.set(0, -0.007, 0.015)
   iris.add(inner)
 
-  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 12), materials.pupil)
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.037, 16, 12), materials.pupil)
   pupil.scale.set(1, 1, 0.3)
   pupil.position.z = 0.022
   iris.add(pupil)
 
-  const glintA = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), materials.eyeGlint)
-  glintA.position.set(-0.022, 0.021, 0.033)
+  const glintA = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), materials.eyeGlint)
+  glintA.position.set(-0.026, 0.024, 0.042)
   iris.add(glintA)
 
-  const glintB = new THREE.Mesh(new THREE.SphereGeometry(0.0068, 8, 6), materials.eyeGlintSoft)
-  glintB.position.set(0.019, -0.018, 0.032)
+  const glintB = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 6), materials.eyeGlintSoft)
+  glintB.position.set(0.022, -0.02, 0.04)
   iris.add(glintB)
 
   eye.add(iris)
@@ -431,16 +434,16 @@ function buildBrow(side, materials) {
   // Inner end → outer tail, in face coordinates (x from centre, y height).
   // Strong, straight brows with just a whisper of arch — warm, not stern.
   const spec = [
-    [0.05, 0.231],
-    [0.098, 0.246],
-    [0.152, 0.258],
-    [0.21, 0.262],
-    [0.264, 0.258],
-    [0.308, 0.25],
-    [0.342, 0.239],
+    [0.05, 0.243],
+    [0.098, 0.258],
+    [0.152, 0.27],
+    [0.21, 0.274],
+    [0.264, 0.27],
+    [0.308, 0.262],
+    [0.342, 0.251],
   ]
   const anchorX = side * 0.198
-  const anchorY = 0.253
+  const anchorY = 0.26
   const anchorZ = skullFront(anchorX, anchorY) + 0.005
   group.position.set(anchorX, anchorY, anchorZ)
 
@@ -453,8 +456,8 @@ function buildBrow(side, materials) {
 
   // Flat ribbon-like loft: thin in depth, tall vertically, tapering outward.
   const geo = taperedLock(pts, {
-    r0: 0.0175,
-    r1: 0.0045,
+    r0: 0.021,
+    r1: 0.005,
     flatten: 1.5,
     bulge: 0.12,
     power: 0.85,
@@ -467,17 +470,18 @@ function buildBrow(side, materials) {
   return { group, baseY: group.position.y, baseZ: group.rotation.z }
 }
 
-// Rectangular acetate frames — slim enough that his eyes stay the focal point.
+// Chunky rectangular acetate frames from the reference — thick borders that
+// the big eyes fill almost edge to edge.
 const FRAME = {
-  w: 0.33,
-  h: 0.278,
-  r: 0.05,
-  borderX: 0.014,
-  borderY: 0.013,
+  w: 0.35,
+  h: 0.3,
+  r: 0.055,
+  borderX: 0.019,
+  borderY: 0.018,
   bevel: 0.004,
-  depth: 0.026,
-  centerX: 0.19,
-  centerY: 0.066,
+  depth: 0.03,
+  centerX: 0.192,
+  centerY: 0.062,
   centerZ: 0.452,
   wrap: 0.36,
 }
@@ -593,7 +597,7 @@ function buildGlasses(materials) {
         [0.03, bridgeY + 0.002, innerZ - 0.004],
         [innerX + 0.004, bridgeY - 0.004, innerZ - 0.012],
       ],
-      0.0095,
+      0.0115,
       { tubular: 18, radial: 6 },
     ),
     materials.frame,
@@ -617,7 +621,7 @@ function buildGlasses(materials) {
         [side * 0.44, FRAME.centerY + 0.003, 0.09],
         [side * 0.438, FRAME.centerY - 0.008, 0.04],
       ],
-      0.009,
+      0.0105,
       { tubular: 18, radial: 6 },
     )
     const arm = new THREE.Mesh(armGeo, materials.frame)
@@ -681,11 +685,11 @@ function buildMouth(materials) {
 
   // Closed-lip smile — soft, confident curve whose corners tuck into the cheeks.
   const lipPoints = [
-    onFace(-0.15, MOUTH_Y + 0.027, -0.006),
-    onFace(-0.092, MOUTH_Y - 0.002, 0.012),
+    onFace(-0.168, MOUTH_Y + 0.03, -0.006),
+    onFace(-0.102, MOUTH_Y - 0.002, 0.012),
     onFace(0, MOUTH_Y - 0.022, 0.018),
-    onFace(0.092, MOUTH_Y - 0.002, 0.012),
-    onFace(0.15, MOUTH_Y + 0.027, -0.006),
+    onFace(0.102, MOUTH_Y - 0.002, 0.012),
+    onFace(0.168, MOUTH_Y + 0.03, -0.006),
   ]
   const line = new THREE.Mesh(tube(lipPoints, 0.02, { tubular: 32, radial: 10 }), materials.lip)
   group.add(line)
@@ -695,7 +699,7 @@ function buildMouth(materials) {
   const underLip = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), materials.lipSoft)
   const underLipBaseY = -0.048
   underLip.position.set(0, underLipBaseY, skullFront(0, MOUTH_Y + underLipBaseY) + 0.005 - zc)
-  underLip.scale.set(0.05, 0.0125, 0.012)
+  underLip.scale.set(0.058, 0.0125, 0.012)
   group.add(underLip)
 
   // Open smile rig — a crescent opening (corners lifted, floor rounded) with
@@ -806,7 +810,7 @@ export function buildHead(materials) {
   // Ears — tucked in against the slimmer skull.
   for (const side of [-1, 1]) {
     const ear = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), materials.skin)
-    ear.position.set(side * 0.436, 0.034, -0.008)
+    ear.position.set(side * 0.452, 0.034, 0.006)
     ear.scale.set(0.058, 0.108, 0.05)
     ear.rotation.z = side * -0.07
     ear.rotation.y = side * -0.3
@@ -826,12 +830,12 @@ export function buildHead(materials) {
   const blushMat = new THREE.MeshBasicMaterial({
     color: 0xf08a7a,
     transparent: true,
-    opacity: 0.032,
+    opacity: 0.055,
     depthWrite: false,
   })
   for (const side of [-1, 1]) {
     const decal = faceDecal(side * 0.262, -0.098, 0.002)
-    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.072, 28), blushMat)
+    const blush = new THREE.Mesh(new THREE.CircleGeometry(0.08, 28), blushMat)
     blush.position.copy(decal.position)
     blush.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), decal.normal)
     blush.scale.set(1, 0.58, 1)
@@ -854,7 +858,7 @@ export function buildHead(materials) {
   ]
   for (const [x, y] of freckleSpots) {
     const decal = faceDecal(x, y, 0.0012)
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0068, 10, 8), materials.freckle)
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.005, 10, 8), materials.freckle)
     dot.position.copy(decal.position)
     dot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), decal.normal)
     dot.scale.set(1, 0.85, 0.3)

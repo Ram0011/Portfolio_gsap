@@ -34,9 +34,9 @@ function basePoint(lon, lat) {
 function shellLift(lon, lat) {
   let lift = 0
   // Brushed-up front volume, peaking above the forehead and carried left.
-  lift += 0.068 * Math.exp(-Math.pow((lon - 6) / 42, 2)) * Math.exp(-Math.pow((lat - 54) / 15, 2))
+  lift += 0.092 * Math.exp(-Math.pow((lon - 6) / 42, 2)) * Math.exp(-Math.pow((lat - 54) / 15, 2))
   // Soft crown fullness.
-  lift += 0.018 * Math.exp(-Math.pow((lon - 8) / 55, 2)) * Math.exp(-Math.pow((lat - 75) / 14, 2))
+  lift += 0.032 * Math.exp(-Math.pow((lon - 8) / 55, 2)) * Math.exp(-Math.pow((lat - 75) / 14, 2))
   // Taper the sides so the cut reads short and neat.
   lift -= 0.014 * smoothstep(62, 94, Math.abs(lon)) * (1 - smoothstep(8, 30, lat))
   return lift
@@ -45,7 +45,7 @@ function shellLift(lon, lat) {
 /** Hairline elevation: tall clean forehead, temple recess, sideburn, low nape. */
 function hairlineLat(lon) {
   const al = Math.abs(lon)
-  let lat = 39
+  let lat = 40
   lat -= 3 * Math.exp(-Math.pow((al - 44) / 10, 2)) // slight temple recession
   lat -= 15 * smoothstep(44, 72, al) // drop toward the temple / sideburn
   lat -= 6 * smoothstep(72, 96, al)
@@ -83,20 +83,20 @@ const clump = (r0, pts, extra = {}) => ({
 
 const LOCKS = [
   // ── Front row: brushed up from the hairline, carried across to his left ──
-  clump(0.062, [
+  clump(0.068, [
     [-14, 36, -0.03],
-    [-12, 44, -0.006],
-    [-4, 51, 0.024],
-    [10, 57, 0.054],
-    [26, 60, 0.072],
-    [40, 59, 0.064],
+    [-12, 44, -0.002],
+    [-4, 51, 0.034],
+    [10, 57, 0.07],
+    [26, 60, 0.09],
+    [40, 59, 0.08],
   ]),
-  clump(0.056, [
+  clump(0.06, [
     [-34, 35, -0.03],
-    [-36, 42, -0.008],
-    [-30, 50, 0.016],
-    [-18, 56, 0.042],
-    [-4, 61, 0.062],
+    [-36, 42, -0.004],
+    [-30, 50, 0.026],
+    [-18, 56, 0.056],
+    [-4, 61, 0.078],
   ]),
   clump(0.05, [
     [-52, 34, -0.026],
@@ -105,14 +105,27 @@ const LOCKS = [
     [-30, 54, 0.03],
     [-16, 58, 0.042],
   ], { mat: 'hairMid' }),
-  clump(0.06, [
+  clump(0.064, [
     [12, 36, -0.028],
-    [18, 43, 0.0],
-    [28, 50, 0.026],
-    [42, 53, 0.046],
-    [56, 52, 0.056],
-    [68, 48, 0.05],
+    [18, 43, 0.004],
+    [28, 50, 0.036],
+    [42, 53, 0.06],
+    [56, 52, 0.07],
+    [68, 48, 0.062],
   ]),
+  // Tousled spikes kicked up at the front hairline, tips flicking right.
+  clump(0.044, [
+    [-2, 38, -0.02],
+    [2, 48, 0.032],
+    [12, 58, 0.078],
+    [24, 64, 0.092],
+  ], { r1: 0.006, mat: 'hairMid' }),
+  clump(0.04, [
+    [18, 37, -0.02],
+    [26, 47, 0.03],
+    [38, 55, 0.072],
+    [50, 60, 0.084],
+  ], { r1: 0.005 }),
   clump(0.05, [
     [34, 34, -0.026],
     [42, 40, -0.008],
@@ -130,27 +143,29 @@ const LOCKS = [
     [-46, 32, 0.014],
   ], { flatten: 0.6, bulge: 0.1, mat: 'hairSoft' }),
   // Low fringe pieces resting on the hairline so no bare cap edge shows.
-  clump(0.048, [
-    [-10, 34, -0.014],
-    [-2, 39, 0.0],
+  // Tips dip a few degrees below the shell edge so the hairline reads as
+  // broken strands instead of a straight rim.
+  clump(0.052, [
+    [-10, 31, -0.02],
+    [-2, 38, -0.004],
     [8, 42, 0.01],
     [20, 42, 0.02],
     [32, 40, 0.024],
     [42, 36, 0.018],
   ], { flatten: 0.64, bulge: 0.12, root: 0.1 }),
-  clump(0.042, [
-    [-34, 34, -0.016],
-    [-26, 38, -0.002],
+  clump(0.046, [
+    [-34, 31, -0.022],
+    [-26, 37, -0.006],
     [-14, 41, 0.008],
     [-2, 42, 0.016],
     [10, 41, 0.018],
   ], { flatten: 0.64, bulge: 0.12, mat: 'hairMid', root: 0.1 }),
-  clump(0.04, [
-    [16, 35, -0.016],
-    [26, 39, -0.002],
+  clump(0.044, [
+    [16, 32, -0.022],
+    [26, 38, -0.006],
     [36, 41, 0.008],
     [46, 38, 0.016],
-    [54, 33, 0.012],
+    [54, 31, 0.006],
   ], { flatten: 0.62, bulge: 0.1, mat: 'hairSoft', root: 0.1 }),
 
   // ── Middle row: volume over the top, sweeping back and to his left ──
@@ -338,7 +353,8 @@ function buildShell(materials) {
   }
   geo.computeVertexNormals()
 
-  const mesh = new THREE.Mesh(geo, materials.hair)
+  // Shell in the mid tone so the darker locks read as strands over it.
+  const mesh = new THREE.Mesh(geo, materials.hairMid)
   mesh.name = 'hair-shell'
   mesh.castShadow = true
   mesh.receiveShadow = true
