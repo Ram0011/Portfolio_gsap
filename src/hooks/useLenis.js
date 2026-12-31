@@ -6,6 +6,10 @@ import { useReducedMotion } from './useReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
 
+// Mobile address-bar show/hide is a small viewport change; re-measuring every
+// trigger on each toggle is a classic mobile scroll hitch.
+ScrollTrigger.config({ ignoreMobileResize: true })
+
 let lenisInstance = null
 export const getLenis = () => lenisInstance
 

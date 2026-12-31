@@ -20,8 +20,14 @@ export default function Navbar({ navRef }) {
   const indicatorRef = useRef(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
-    onScroll()
+    let last = window.scrollY > 40
+    setScrolled(last)
+    const onScroll = () => {
+      const next = window.scrollY > 40
+      if (next === last) return
+      last = next
+      setScrolled(next)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -66,19 +72,18 @@ export default function Navbar({ navRef }) {
       <header
         ref={navRef}
         className={[
-          'fixed inset-x-0 top-0 z-70 transition-all duration-500 ease-out-expo',
+          'fixed inset-x-0 top-0 z-70 transition-[padding,border-color] duration-500 ease-out-expo',
           scrolled
             ? 'border-b border-white/8 py-3'
             : 'border-b border-transparent py-6',
         ].join(' ')}
         style={scrolled ? {
-          background: 'linear-gradient(to bottom, rgba(9, 9, 13, 0.86), rgba(5, 5, 7, 0.82))',
-          // Modest blur: a wide fixed backdrop-filter repaints over scrolling
-          // content every frame, so keep the radius small and lean on opacity.
-          backdropFilter: 'blur(10px) saturate(140%)',
-          WebkitBackdropFilter: 'blur(10px) saturate(140%)',
+          // Opaque gradient instead of a fixed full-width backdrop blur: a
+          // blur layer has to re-blur everything moving underneath it on every
+          // scroll frame, which taxes the whole page.
+          background: 'linear-gradient(to bottom, rgba(9, 9, 13, 0.95), rgba(5, 5, 7, 0.92))',
           boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.48), inset 0 1px 0 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 0 rgba(0, 0, 0, 0.2)',
-        } : {}}
+        } : undefined}
       >
         <nav
           className="container-page flex items-center justify-between"

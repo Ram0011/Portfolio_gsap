@@ -93,7 +93,7 @@ export function heroScrollOut({ section, content, character }) {
       trigger: section,
       start: 'top top',
       end: 'bottom top',
-      scrub: 0.5, // reduced from 0.8 for snappier response
+      scrub: true, // Lenis provides the smoothing; no extra GSAP lag
     },
   })
 

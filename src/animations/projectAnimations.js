@@ -22,11 +22,11 @@ export function horizontalProjectScroll({ section, track }) {
     scrollTrigger: {
       trigger: section,
       start: 'top top',
-      // 1.15× the travel distance keeps the pin proportional to the content
-      end: () => `+=${getDistance() * 1.15}`,
-      pin: true,
-      scrub: 0.5, // reduced from 0.9 for smoother scroll
-      anticipatePin: 1,
+      // The section carries one viewport plus 1.15× the travel distance of
+      // runway; its inner panel sticks with CSS instead of ScrollTrigger
+      // toggling position:fixed, so there is no layout swap at either end.
+      end: 'bottom bottom',
+      scrub: true,
       invalidateOnRefresh: true,
     },
   })

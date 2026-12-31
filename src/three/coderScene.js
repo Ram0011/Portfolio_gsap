@@ -71,6 +71,11 @@ export function createCoderScene(canvas, options = {}) {
   // PCF (not PCFSoft) cuts shadow taps per fragment with little visual change
   // at this scale.
   renderer.shadowMap.type = THREE.PCFShadowMap
+  // The shadow pass is the most expensive part of each frame and the soft
+  // shadow does not need 60fps updates — refresh it on a short interval.
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  const SHADOW_INTERVAL = lowPower ? 0.08 : 0.045
 
   const scene = new THREE.Scene()
 
@@ -162,6 +167,14 @@ export function createCoderScene(canvas, options = {}) {
   // render scale down instead of letting the whole page feel laggy.
   let slowFrames = 0
   let warmupFrames = 45
+  let shadowClock = 0
+  let lastW = 0
+  let lastH = 0
+  let lastDpr = 0
+  let canvasLeft = 0
+  let canvasTopDoc = 0
+  let canvasW = 0
+  let canvasH = 0
 
   function setMessage(nextId, text) {
     if (text === message) return
@@ -343,6 +356,11 @@ export function createCoderScene(canvas, options = {}) {
 
     timeGlobal += dt
     step(dt)
+    shadowClock += dt
+    if (shadowClock >= SHADOW_INTERVAL) {
+      shadowClock = 0
+      renderer.shadowMap.needsUpdate = true
+    }
     renderer.render(scene, camera)
     raf = requestAnimationFrame(frame)
   }
@@ -354,6 +372,8 @@ export function createCoderScene(canvas, options = {}) {
       lastFrame = 0
       warmupFrames = Math.max(warmupFrames, 20)
       slowFrames = 0
+      shadowClock = SHADOW_INTERVAL
+      renderer.shadowMap.needsUpdate = true
       raf = requestAnimationFrame(frame)
     } else if (!shouldRun && raf) {
       cancelAnimationFrame(raf)
@@ -369,16 +389,18 @@ export function createCoderScene(canvas, options = {}) {
     timeGlobal = 1.4
     applyCurrent(0)
     fx.update({ time: timeGlobal, dt: 0, aura: 0 })
+    renderer.shadowMap.needsUpdate = true
     renderer.render(scene, camera)
   }
 
   // ── Pointer tracking ──
   function onPointerMove(e) {
-    if (e.pointerType === 'touch') return
-    const rect = canvas.getBoundingClientRect()
-    if (!rect.width || !rect.height) return
-    const cx = rect.left + rect.width * 0.5
-    const cy = rect.top + rect.height * 0.44
+    if (e.pointerType === 'touch' || !visible) return
+    const w = canvasW || canvas.clientWidth
+    const h = canvasH || canvas.clientHeight
+    if (!w || !h) return
+    const cx = canvasLeft + w * 0.5
+    const cy = canvasTopDoc - window.scrollY + h * 0.44
     pointer.x = clamp((e.clientX - cx) / (window.innerWidth * 0.42), -1.15, 1.15)
     pointer.y = clamp((e.clientY - cy) / (window.innerHeight * 0.44), -1.15, 1.15)
     pointer.lastMove = performance.now()
@@ -393,7 +415,22 @@ export function createCoderScene(canvas, options = {}) {
     const rect = canvas.getBoundingClientRect()
     const w = Math.max(1, rect.width || canvas.clientWidth || 600)
     const h = Math.max(1, rect.height || canvas.clientHeight || 620)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap))
+    const dpr = Math.min(window.devicePixelRatio || 1, dprCap)
+
+    // Cache viewport geometry so pointer moves never have to read layout.
+    canvasLeft = rect.left
+    canvasTopDoc = rect.top + window.scrollY
+    canvasW = w
+    canvasH = h
+
+    // ResizeObserver fires once on observe and on every transform-free box
+    // change; skip redundant buffer reallocations when nothing actually moved.
+    if (w === lastW && h === lastH && dpr === lastDpr) return
+    lastW = w
+    lastH = h
+    lastDpr = dpr
+
+    renderer.setPixelRatio(dpr)
     renderer.setSize(w, h, false)
 
     const aspect = w / h
@@ -435,21 +472,11 @@ export function createCoderScene(canvas, options = {}) {
       : null
   intersection?.observe(canvas)
 
-  // First paint
-  let initialW = 600
-  let initialH = 620
-  const initialRect = canvas.getBoundingClientRect()
-  if (initialRect.width && initialRect.height) {
-    initialW = initialRect.width
-    initialH = initialRect.height
-  }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap))
-  renderer.setSize(initialW, initialH, false)
+  // First paint — resize() sizes the renderer and paints the static frame
+  // when motion is reduced.
   resize()
 
-  if (reduced) {
-    renderStatic()
-  } else {
+  if (!reduced) {
     syncLoop()
   }
 

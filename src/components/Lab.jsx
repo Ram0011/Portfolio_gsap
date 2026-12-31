@@ -51,7 +51,7 @@ function LabTile({ item, n }) {
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full opacity-0 blur-3xl transition-opacity duration-700 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-focus-visible:opacity-100"
         style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.4), transparent 70%)' }}
       />
 

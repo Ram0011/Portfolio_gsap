@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from '../hooks/useReducedMotion.js'
 
 /**
@@ -41,8 +40,9 @@ export default function PageTransition({ children }) {
       .to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42, ease: 'expo.inOut' })
       .fromTo(labelRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22 }, '<0.12')
       .add(() => {
+        // New route triggers measure themselves on mount; refreshing here
+        // would only remeasure the old, about-to-unmount DOM.
         setRendered({ key: location.pathname, node: children })
-        ScrollTrigger.refresh()
       })
       .to(labelRef.current, { opacity: 0, duration: 0.18 })
       .to(el, { clipPath: 'inset(100% 0% 0% 0%)', duration: 0.5, ease: 'expo.inOut' }, '<')

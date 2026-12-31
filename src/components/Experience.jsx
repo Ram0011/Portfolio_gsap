@@ -28,7 +28,7 @@ export default function Experience() {
             trigger: root.current,
             start: 'top 72%',
             end: 'bottom 85%',
-            scrub: 0.7,
+            scrub: true,
           },
         },
       )
